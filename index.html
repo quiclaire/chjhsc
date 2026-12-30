@@ -1,864 +1,1590 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>114技藝競賽家政群筆試</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Noto Sans TC) -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #FFFBF0; /* Creamy background */
-        }
-        
-        /* Macaron Color Palette Utilities */
-        .bg-macaron-pink { background-color: #FFC4C4; }
-        .bg-macaron-blue { background-color: #B2EBF2; }
-        .bg-macaron-green { background-color: #C8E6C9; }
-        .bg-macaron-yellow { background-color: #FFF9C4; }
-        .bg-macaron-purple { background-color: #E1BEE7; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技藝競賽家政職群筆試</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #fff6f4 0%, #f5f3ff 48%, #f0fdf7 100%);
+      --card-bg: #ffffff;
+      --ink: #2b2640;
+      --ink-soft: #5c5675;
+      --border: #e9e4f5;
 
-        .hover-macaron-pink:hover { background-color: #FF9E9E; }
-        .hover-macaron-blue:hover { background-color: #80DEEA; }
-        
-        .text-macaron-dark { color: #5D4037; }
+      /* Macaron palette */
+      --lavender: #8b7cf6;
+      --lavender-dark: #6f5ee8;
+      --lavender-bg: #f1eeff;
+      --mint: #38b893;
+      --mint-dark: #259676;
+      --mint-bg: #e3faf2;
+      --peach: #f58a76;
+      --peach-dark: #e26d57;
+      --peach-bg: #fff0ec;
+      --butter: #e8a838;
+      --butter-bg: #fff8e1;
+      --sky: #5aa7e8;
+      --sky-bg: #e8f5ff;
+      --pink: #ec7ea8;
+      --pink-bg: #fff0f6;
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #FFC4C4;
-            border-radius: 5px;
-        }
+      /* Large readable base typography */
+      --fs-title: 2.15rem;
+      --fs-h2: 1.55rem;
+      --fs-question: 1.5rem;
+      --fs-option: 1.35rem;
+      --fs-body: 1.15rem;
+      --fs-small: 1rem;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 32px rgba(111, 94, 232, 0.09);
+      --shadow-card: 0 6px 20px rgba(43, 38, 64, 0.06);
+    }
 
-        /* Option Selection Styles */
-        .option-card {
-            transition: all 0.2s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-        .option-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .option-card.selected {
-            background-color: #B2EBF2; /* Macaron Blue */
-            border-color: #00BCD4;
-            font-weight: bold;
-        }
+    body.font-xl {
+      --fs-title: 2.45rem;
+      --fs-h2: 1.75rem;
+      --fs-question: 1.78rem;
+      --fs-option: 1.58rem;
+      --fs-body: 1.3rem;
+      --fs-small: 1.12rem;
+    }
 
-        /* Print Styles */
-        @media print {
-            body { background-color: white; }
-            .no-print { display: none !important; }
-            .print-only { display: block !important; }
-            .page-break { page-break-before: always; }
-            #result-screen { display: block !important; }
-            #quiz-screen, #home-screen { display: none !important; }
-        }
-        .print-only { display: none; }
-    </style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      color: var(--ink);
+      font-size: var(--fs-body);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    /* Top utility bar */
+    .top-utility {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .font-toggle-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(43, 38, 64, 0.05);
+    }
+    .font-toggle-btn:hover {
+      border-color: var(--lavender);
+      background: var(--lavender-bg);
+    }
+
+    /* Hero header */
+    .hero-card {
+      background: linear-gradient(135deg, #efeaff 0%, #ffeef4 52%, #e6faf3 100%);
+      border: 2px solid #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--lavender-dark);
+      font-weight: 800;
+      font-size: var(--fs-small);
+      padding: 6px 18px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(111, 94, 232, 0.12);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: var(--fs-title);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: var(--fs-body);
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: var(--fs-h2);
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 16px;
+    }
+
+    .section-tag {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--sky-bg);
+      color: #2267a8;
+    }
+
+    /* Inputs */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-group label {
+      font-weight: 800;
+      font-size: var(--fs-body);
+      color: var(--ink);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.25rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: #faf9ff;
+      border: 2.5px solid #dfd8f5;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .text-input:focus {
+      background: #ffffff;
+      border-color: var(--lavender);
+      box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.18);
+    }
+
+    /* Macaron choice pill buttons */
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      padding: 13px 22px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: inherit;
+      border-radius: var(--radius-md);
+      border: 2.5px solid #e3dcf5;
+      background: #faf9ff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--lavender);
+      background: var(--lavender-bg);
+    }
+
+    .choice-btn.active {
+      background: var(--lavender);
+      border-color: var(--lavender-dark);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(139, 124, 246, 0.32);
+    }
+
+    .choice-btn.range-all.active {
+      background: var(--mint);
+      border-color: var(--mint-dark);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(56, 184, 147, 0.32);
+    }
+
+    .choice-btn.count-btn.active {
+      background: var(--peach);
+      border-color: var(--peach-dark);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(245, 138, 118, 0.34);
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--butter-bg);
+      color: #7a5210;
+      font-size: var(--fs-small);
+      font-weight: 700;
+    }
+
+    /* Primary CTA */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 36px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      font-family: inherit;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--lavender) 0%, var(--pink) 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(139, 124, 246, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(139, 124, 246, 0.42);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: inherit;
+      border: 2.5px solid #dcd4f5;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--lavender-bg);
+      border-color: var(--lavender);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #38b893 0%, #4ec9a6 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 20px rgba(56, 184, 147, 0.3);
+    }
+    .btn-mint:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2ca682 0%, #3fb996 100%);
+      transform: translateY(-2px);
+    }
+
+    .btn-peach {
+      background: linear-gradient(135deg, #f58a76 0%, #f7a082 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 20px rgba(245, 138, 118, 0.32);
+    }
+    .btn-peach:hover:not(:disabled) {
+      background: linear-gradient(135deg, #e7745e 0%, #ef8e6e 100%);
+      transform: translateY(-2px);
+    }
+
+    .btn-sky {
+      background: linear-gradient(135deg, #5aa7e8 0%, #75b9f0 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 20px rgba(90, 167, 232, 0.3);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4393da 0%, #5ea7e5 100%);
+      transform: translateY(-2px);
+    }
+
+    .start-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Quiz Top Bar */
+    .quiz-topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: var(--fs-small);
+    }
+    .chip-lavender { background: var(--lavender-bg); color: var(--lavender-dark); }
+    .chip-mint { background: var(--mint-bg); color: var(--mint-dark); }
+    .chip-peach { background: var(--peach-bg); color: var(--peach-dark); }
+    .chip-sky { background: var(--sky-bg); color: #2267a8; }
+    .chip-butter { background: var(--butter-bg); color: #8c5a08; }
+
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.2rem;
+      padding: 7px 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #ece7fa;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint) 0%, var(--lavender) 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Question Navigator Grid */
+    .nav-panel {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .nav-dot {
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #e3dcf5;
+      background: #faf9ff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-dot.answered {
+      background: var(--mint-bg);
+      border-color: var(--mint);
+      color: var(--mint-dark);
+    }
+    .nav-dot.current {
+      background: var(--lavender);
+      border-color: var(--lavender-dark);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    /* Question Display */
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .q-stem {
+      font-size: var(--fs-question);
+      font-weight: 700;
+      line-height: 1.85;
+      color: var(--ink);
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+
+    .inline-img-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1.5px solid #dfd8f5;
+      border-radius: 10px;
+      padding: 4px 8px;
+      margin: 2px 6px;
+      vertical-align: middle;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .inline-img-wrap img {
+      display: block;
+      max-height: 58px;
+      min-height: 26px;
+      width: auto;
+      max-width: 280px;
+      object-fit: contain;
+    }
+
+    .block-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #e6e0f5;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 14px 0 22px;
+      box-shadow: 0 3px 10px rgba(43, 38, 64, 0.04);
+    }
+    .block-img-wrap img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: 320px;
+      object-fit: contain;
+    }
+
+    .code-block {
+      background: #f8f7fc;
+      border: 2px solid #dfd8f5;
+      border-left: 6px solid var(--lavender);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 14px 0 22px;
+      font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+      font-size: 1.2rem;
+      line-height: 1.7;
+      color: #241f3d;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* Math fraction styling for Q223 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 6px 2px;
+    }
+    .frac .den {
+      padding: 2px 6px 0;
+    }
+
+    /* Vertical Options List (直行排列) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      background: #fcfbff;
+      border: 2.5px solid #e4def5;
+      border-radius: var(--radius-md);
+      font-size: var(--fs-option);
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.6;
+    }
+
+    .option-card:hover {
+      background: var(--lavender-bg);
+      border-color: var(--lavender);
+      transform: translateX(4px);
+    }
+
+    .option-card.selected {
+      background: var(--lavender-bg);
+      border-color: var(--lavender-dark);
+      box-shadow: 0 6px 18px rgba(111, 94, 232, 0.2);
+    }
+
+    .opt-num {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #d5ccf2;
+      color: var(--lavender-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .option-card.selected .opt-num {
+      background: var(--lavender-dark);
+      border-color: var(--lavender-dark);
+      color: #ffffff;
+    }
+
+    .opt-img-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1.5px solid #e2dcf2;
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 56px;
+      min-height: 44px;
+    }
+    .opt-img-box img {
+      display: block;
+      min-height: 30px;
+      max-height: 76px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+    }
+
+    /* Bottom Quiz Actions */
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 2px dashed var(--border);
+    }
+
+    /* Results Screen */
+    .score-hero {
+      background: linear-gradient(135deg, #e5fbf3 0%, #f1eeff 52%, #fff2ec 100%);
+      border: 2px solid #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    .score-big {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--lavender-dark);
+      margin: 8px 0;
+    }
+
+    .score-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* Review Cards */
+    .review-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .review-card.is-correct {
+      border-left: 8px solid var(--mint);
+    }
+    .review-card.is-wrong {
+      border-left: 8px solid var(--peach);
+    }
+
+    .review-opt {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #ece8f6;
+      background: #fcfbff;
+      font-size: var(--fs-option);
+      font-weight: 600;
+      line-height: 1.55;
+    }
+    .review-opt.opt-correct {
+      background: var(--mint-bg);
+      border-color: var(--mint);
+      color: #125842;
+      font-weight: 800;
+    }
+    .review-opt.opt-wrong-pick {
+      background: var(--peach-bg);
+      border-color: var(--peach);
+      color: #962f1d;
+      font-weight: 800;
+    }
+
+    .exp-box {
+      margin-top: 16px;
+      padding: 16px 20px;
+      background: var(--butter-bg);
+      border: 2px solid #f5dca0;
+      border-radius: var(--radius-md);
+      font-size: var(--fs-body);
+      line-height: 1.75;
+      color: #5c3e08;
+    }
+    .exp-box strong {
+      color: #3d2803;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 38, 64, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(43, 38, 64, 0.25);
+      text-align: center;
+    }
+    .modal-box h3 {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      z-index: 120;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      .container { padding: 14px 12px 48px; }
+      .card, .hero-card, .score-hero { padding: 20px 16px; }
+      .input-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 1.7rem; }
+      .q-stem { font-size: 1.3rem; }
+      .option-card, .review-opt { font-size: 1.15rem; padding: 13px 14px; }
+      .quiz-footer { justify-content: center; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; font-size: 12pt !important; }
+      .top-utility, .export-bar, .filter-tabs, .no-print { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .score-hero, .review-card { box-shadow: none !important; border: 1.5px solid #cccccc !important; }
+      .review-card { page-break-inside: avoid; break-inside: avoid; margin-bottom: 14px; padding: 14px; }
+      .q-stem { font-size: 13pt !important; }
+      .review-opt { font-size: 11.5pt !important; padding: 8px 12px !important; }
+      .exp-box { font-size: 11pt !important; padding: 10px 14px !important; }
+    }
+  </style>
 </head>
-<body class="text-gray-700 h-screen flex flex-col">
+<body>
+  <div class="container">
+    <div class="top-utility no-print">
+      <button type="button" id="fontToggleBtn" class="font-toggle-btn">🔤 切換特大字體</button>
+    </div>
 
-    <!-- Header -->
-    <header class="bg-macaron-pink p-4 shadow-md no-print">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-white drop-shadow-md">
-                <i class="fas fa-utensils mr-2"></i>114技藝競賽家政群筆試
-            </h1>
-            <div id="timer-display" class="hidden text-xl font-mono bg-white px-4 py-1 rounded-full text-macaron-dark shadow-inner">
-                <i class="fas fa-stopwatch mr-1"></i> <span id="time-value">00:00</span>
-            </div>
+    <!-- VIEW 1: HOME / SETUP -->
+    <section id="homeView">
+      <div class="hero-card">
+        <div class="hero-badge">桃園市 115 學年度國民中學技藝競賽・家政職群 250 題庫</div>
+        <h1 class="hero-title">技藝競賽家政職群筆試</h1>
+        <p class="hero-sub">隨機抽題不重複・保留原始選項順序・完整圖形呈現・自動批改詳解與匯出</p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-label">
+          <span>👤 考生資料</span>
+          <span class="section-tag">成績單與匯出檔案使用</span>
+        </h2>
+        <div class="input-grid">
+          <div class="field-group">
+            <label for="studentIdInput">學號</label>
+            <input type="text" id="studentIdInput" class="text-input" placeholder="請輸入學號（例如：1150101）" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label for="studentNameInput">姓名</label>
+            <input type="text" id="studentNameInput" class="text-input" placeholder="請輸入姓名（例如：王小明）" autocomplete="off" />
+          </div>
         </div>
-    </header>
+      </div>
 
-    <!-- Main Content Area -->
-    <main class="flex-grow container mx-auto p-4 overflow-y-auto" id="app-container">
-        
-        <!-- SCREEN 1: HOME / SETUP -->
-        <div id="home-screen" class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl p-8 mt-10 border-4 border-macaron-blue">
-            <div class="text-center mb-8">
-                <div class="inline-block p-4 rounded-full bg-macaron-yellow mb-4">
-                    <i class="fas fa-book-open text-4xl text-yellow-600"></i>
-                </div>
-                <h2 class="text-3xl font-bold text-macaron-dark mb-2">準備開始測驗</h2>
-                <p class="text-gray-500">請輸入您的資料並設定測驗範圍</p>
-                <p id="loading-status" class="text-sm text-green-600 mt-2 font-bold hidden">題目載入成功！共 <span id="total-q-loaded">0</span> 題</p>
-            </div>
-
-            <form id="setup-form" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-lg font-bold text-macaron-dark mb-2">學號</label>
-                        <input type="text" id="student-id" required class="w-full p-3 text-lg border-2 border-gray-200 rounded-xl focus:border-macaron-pink focus:outline-none transition-colors" placeholder="請輸入學號">
-                    </div>
-                    <div>
-                        <label class="block text-lg font-bold text-macaron-dark mb-2">姓名</label>
-                        <input type="text" id="student-name" required class="w-full p-3 text-lg border-2 border-gray-200 rounded-xl focus:border-macaron-pink focus:outline-none transition-colors" placeholder="請輸入姓名">
-                    </div>
-                </div>
-
-                <div class="bg-gray-50 p-6 rounded-xl border-2 border-gray-100">
-                    <label class="block text-lg font-bold text-macaron-dark mb-4">測驗設定</label>
-                    
-                    <div class="mb-4">
-                        <label class="block text-gray-600 mb-2">題目數量</label>
-                        <div class="flex gap-3 flex-wrap">
-                            <button type="button" class="q-count-btn flex-1 py-2 rounded-lg border-2 border-macaron-green hover:bg-macaron-green transition-colors font-bold text-gray-600" data-count="20">20題</button>
-                            <button type="button" class="q-count-btn flex-1 py-2 rounded-lg border-2 border-macaron-green bg-macaron-green text-white font-bold shadow-md" data-count="50">50題</button>
-                            <button type="button" class="q-count-btn flex-1 py-2 rounded-lg border-2 border-macaron-green hover:bg-macaron-green transition-colors font-bold text-gray-600" data-count="100">100題</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-gray-600 mb-2">起始題號 (1-<span id="max-q-label">250</span>)</label>
-                            <input type="number" id="start-range" value="1" min="1" class="w-full p-2 border rounded-lg text-center font-mono text-lg">
-                        </div>
-                        <div>
-                            <label class="block text-gray-600 mb-2">結束題號</label>
-                            <input type="number" id="end-range" value="250" class="w-full p-2 border rounded-lg text-center font-mono text-lg">
-                        </div>
-                    </div>
-                    <div class="mt-2 text-right">
-                        <button type="button" id="select-all-btn" class="text-sm text-blue-500 hover:underline">全選範圍 (1-<span id="max-q-label-2">250</span>)</button>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-macaron-pink hover:bg-pink-400 text-white text-2xl font-bold py-4 rounded-2xl shadow-lg transform transition-transform hover:scale-105">
-                    <i class="fas fa-play mr-2"></i> 開始測驗
-                </button>
-            </form>
+      <div class="card">
+        <h2 class="section-label">
+          <span>📚 選擇出題範圍（可複選）</span>
+          <span class="section-tag" id="poolCountBadge">目前已選範圍：250 題</span>
+        </h2>
+        <div class="pill-grid" id="rangeButtons">
+          <button type="button" class="choice-btn range-all active" data-range="all">✨ 全選 (1～250 題)</button>
+          <button type="button" class="choice-btn" data-range="1-50">1～50 題</button>
+          <button type="button" class="choice-btn" data-range="51-100">51～100 題</button>
+          <button type="button" class="choice-btn" data-range="101-150">101～150 題</button>
+          <button type="button" class="choice-btn" data-range="151-200">151～200 題</button>
+          <button type="button" class="choice-btn" data-range="201-250">201～250 題</button>
         </div>
+      </div>
 
-        <!-- SCREEN 2: QUIZ -->
-        <div id="quiz-screen" class="hidden max-w-4xl mx-auto h-full flex flex-col">
-            <!-- Progress Bar -->
-            <div class="w-full bg-gray-200 rounded-full h-4 mb-6">
-                <div id="progress-bar" class="bg-macaron-green h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+      <div class="card">
+        <h2 class="section-label">
+          <span>📝 選擇測驗題數（預設 50 題）</span>
+          <span class="section-tag" id="drawCountBadge">本次將抽出：50 題</span>
+        </h2>
+        <div class="pill-grid" id="countButtons">
+          <button type="button" class="choice-btn count-btn" data-count="10">10 題</button>
+          <button type="button" class="choice-btn count-btn" data-count="20">20 題</button>
+          <button type="button" class="choice-btn count-btn" data-count="30">30 題</button>
+          <button type="button" class="choice-btn count-btn active" data-count="50">50 題（預設）</button>
+          <button type="button" class="choice-btn count-btn" data-count="100">100 題</button>
+          <button type="button" class="choice-btn count-btn" data-count="all">全部題目</button>
+        </div>
+        <div class="hint-box" id="setupHint">
+          💡 系統將從您選擇的範圍中隨機抽出不重複題目，並維持原始題庫 (1)(2)(3)(4) 選項順序不更動。
+        </div>
+      </div>
 
-            <!-- Question Card -->
-            <div class="flex-grow bg-white rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-macaron-purple flex flex-col overflow-y-auto relative">
-                <div class="flex justify-between items-start mb-6 border-b pb-4">
-                    <span class="text-macaron-purple font-bold text-xl">Q<span id="q-current-num">1</span> / <span id="q-total-num">50</span></span>
-                    <span class="bg-gray-100 text-gray-500 px-3 py-1 rounded text-sm">題號: <span id="real-q-id">--</span></span>
-                </div>
+      <div class="start-row">
+        <button type="button" id="startQuizBtn" class="btn-primary">🚀 開始測驗（進入第 1 題）</button>
+      </div>
+    </section>
 
-                <h3 id="question-text" class="text-2xl md:text-3xl font-bold text-gray-800 mb-8 leading-relaxed">
-                    題目載入中...
-                </h3>
+    <!-- VIEW 2: QUIZ IN PROGRESS -->
+    <section id="quizView" class="hidden">
+      <div class="quiz-topbar">
+        <div class="meta-chips">
+          <span class="chip chip-sky" id="quizStudentBadge">👤 考生</span>
+          <span class="chip chip-lavender" id="quizProgressBadge">第 1 / 50 題</span>
+          <span class="chip chip-mint" id="quizAnsweredBadge">已作答 0 / 50</span>
+        </div>
+        <div class="meta-chips">
+          <span class="chip chip-peach timer-badge" id="timerBadge">⏱ 00:00</span>
+          <button type="button" id="toggleNavBtn" class="btn-secondary" style="padding:8px 16px;font-size:1rem;">📋 題號總覽</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressBar" style="width: 2%;"></div>
+        </div>
+      </div>
 
-                <div id="options-container" class="space-y-4 w-full max-w-2xl mx-auto">
-                    <!-- Options will be injected here -->
-                </div>
-            </div>
+      <div id="navPanel" class="nav-panel hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong>點擊題號可快速跳轉（綠色＝已作答、紫色＝目前題目）</strong>
+          <button type="button" id="closeNavBtn" class="font-toggle-btn">✕ 收合</button>
+        </div>
+        <div class="nav-grid" id="navGrid"></div>
+      </div>
 
-            <!-- Navigation -->
-            <div class="flex justify-between items-center mt-6 pb-6">
-                <button id="prev-btn" class="bg-gray-300 hover:bg-gray-400 text-white text-xl font-bold py-3 px-8 rounded-xl shadow disabled:opacity-50 disabled:cursor-not-allowed">
-                    <i class="fas fa-chevron-left mr-2"></i> 上一題
-                </button>
-                
-                <button id="next-btn" class="bg-macaron-blue hover:bg-blue-300 text-blue-900 text-xl font-bold py-3 px-8 rounded-xl shadow">
-                    下一題 <i class="fas fa-chevron-right ml-2"></i>
-                </button>
-
-                <button id="submit-btn" class="hidden bg-red-400 hover:bg-red-500 text-white text-xl font-bold py-3 px-8 rounded-xl shadow animate-pulse">
-                    <i class="fas fa-check-circle mr-2"></i> 繳交試卷
-                </button>
-            </div>
+      <div class="card" id="questionCard">
+        <div class="q-header">
+          <div class="meta-chips">
+            <span class="chip chip-lavender" id="qIndexChip" style="font-size:1.15rem;">第 1 題</span>
+            <span class="chip chip-butter" id="qOrigIdChip">原題庫第 1 題</span>
+          </div>
+          <span class="chip chip-mint hidden" id="qAnsweredChip">✓ 已選擇答案</span>
         </div>
 
-        <!-- SCREEN 3: RESULTS -->
-        <div id="result-screen" class="hidden max-w-5xl mx-auto pb-10">
-            <!-- Summary Card -->
-            <div class="bg-white rounded-3xl shadow-xl p-8 mb-8 border-t-8 border-macaron-pink no-break">
-                <div class="text-center">
-                    <h2 class="text-4xl font-bold text-macaron-dark mb-2">測驗結果</h2>
-                    <p class="text-gray-500 text-lg mb-6"><span id="res-student-id"></span> <span id="res-student-name"></span></p>
-                    
-                    <div class="flex justify-center items-center gap-10 mb-8">
-                        <div class="text-center">
-                            <div class="text-gray-500 mb-1">得分</div>
-                            <div id="res-score" class="text-6xl font-black text-red-500">0</div>
-                        </div>
-                        <div class="w-px h-16 bg-gray-300"></div>
-                        <div class="text-center">
-                            <div class="text-gray-500 mb-1">耗時</div>
-                            <div id="res-time" class="text-3xl font-bold text-gray-700">00:00</div>
-                        </div>
-                    </div>
+        <div class="q-stem" id="qStem"></div>
+        <div id="qMediaArea"></div>
+        <div class="options-list" id="qOptionsList"></div>
 
-                    <div class="flex flex-wrap justify-center gap-4 no-print">
-                        <button onclick="downloadResultsPDF()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors">
-                            <i class="fas fa-file-pdf mr-2"></i> 列印/另存 PDF
-                        </button>
-                        <button onclick="downloadCSV()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors">
-                            <i class="fas fa-file-csv mr-2"></i> 下載 CSV
-                        </button>
-                        <button onclick="location.reload()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors">
-                            <i class="fas fa-redo mr-2"></i> 重新測驗
-                        </button>
-                    </div>
-                </div>
-            </div>
+        <div class="quiz-footer">
+          <button type="button" id="prevBtn" class="btn-secondary">⬅ 上一頁</button>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" id="nextBtn" class="btn-secondary btn-sky">下一頁 ➡</button>
+            <button type="button" id="submitBtn" class="btn-secondary btn-peach">✅ 繳交試卷</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <!-- Detailed Review -->
-            <div class="bg-white rounded-3xl shadow-xl p-8">
-                <h3 class="text-2xl font-bold text-gray-700 mb-6 border-l-4 border-macaron-blue pl-4">答題詳解</h3>
-                <div id="review-container" class="space-y-6">
-                    <!-- Review items injected here -->
-                </div>
-            </div>
+    <!-- VIEW 3: RESULTS & EXPLANATIONS -->
+    <section id="resultView" class="hidden">
+      <div id="pdfExportRoot">
+        <div class="score-hero">
+          <div class="hero-badge">技藝競賽家政職群筆試・測驗成績與詳解</div>
+          <div class="score-big" id="scoreBig">0 分</div>
+          <div style="font-size:1.3rem;font-weight:800;color:var(--ink);" id="scoreSubText">答對 0 / 50 題</div>
+
+          <div class="score-stats" id="scoreMetaChips"></div>
+
+          <div class="export-bar no-print">
+            <button type="button" id="downloadPdfBtn" class="btn-secondary btn-peach">📄 下載 PDF 檔</button>
+            <button type="button" id="printPdfBtn" class="btn-secondary btn-sky">🖨️ 列印 / 另存 PDF</button>
+            <button type="button" id="downloadCsvBtn" class="btn-secondary btn-mint">📊 下載 CSV 檔</button>
+            <button type="button" id="retryWrongBtn" class="btn-secondary">🔁 錯題重練</button>
+            <button type="button" id="backHomeBtn" class="btn-secondary">🏠 重新測驗</button>
+          </div>
         </div>
 
-    </main>
+        <div class="filter-tabs no-print" id="reviewFilterTabs">
+          <button type="button" class="choice-btn active" data-filter="all">全部題目</button>
+          <button type="button" class="choice-btn" data-filter="wrong">僅看錯題</button>
+          <button type="button" class="choice-btn" data-filter="correct">僅看答對</button>
+          <button type="button" class="choice-btn" data-filter="unanswered">未作答</button>
+        </div>
 
-    <!-- Raw Data Storage (Hidden) -->
-    <script>
-        // Data extracted from the provided PDF text
-        // Cleaned up slightly for JS string format
-        const RAW_DATA = `
-"(4)","1","一般化妝品之用途不得宣稱,具有下列哪種效果?(1)掩飾體臭(2)修飾容貌(3)潤澤肌膚(4)瘦身塑身。"
-"(2)","2","染髮劑、燙髮劑是屬於哪一類化妝品?(1)一般化妝品(2)含藥化妝品(3)化妝品色素(4)洗髮用化妝品。"
-"(4)","3","急救箱內藥品(1)可以用多久就用多久(2)等要用時再去買(3)用完就算了(4)應有標籤並注意使用期限隨時補換。"
-"(4)","4","急救箱要放在(1)高高的地方(2)上鎖的櫃子(3)隨便(4)固定且方便取用的地方。"
-"(4)","5","下列情況何者最為急迫(1)休克(2)大腿骨折(3)肘骨骨折(4)大動脈出血。"
-"(4)","6","咳嗽或打噴嚏時(1)順其自然(2)面對顧客(3)以手遮住口鼻(4)以手帕或衛生紙遮住口鼻。"
-"(4)","7","改善環境衛生是(1)衛生機關(2)環保機關(3)清潔隊員(4)人人都有的責任。"
-"(3)","8","對待顧客的態度最忌(1)熱誠的服務(2)溫馨的微笑(3)漠不關心(4)輕聲細語。"
-"(3)","9","登革熱之傳染源為(1)三斑家蚊(2)環蚊(3)埃及斑蚊或白線斑蚊(4)鼠蚤。"
-"(2)","10","肺結核的預防接種為(1)沙賓疫苗(2)卡介苗(3)免疫球蛋白(4)三合一混合疫苗。"
-"(2)","11","火災報警應打 (1) 112 (2) 119 (3) 104(4)105"
-"(1)","12","含維生素A酸之面霜,係用於(1)預防面皰(2)美白皮膚(3)保養皮膚(4)止汗臭。"
-"(1)","13","下列成分,何者屬於水溶性?(1)天然維他命C(2)天然維他命A(3)天然維他命E(4)綿羊油"
-"(1)","14","預防登革熱的方法,營業場所插花容器及冰箱底盤至少應(1)一週(2)三週(3)一個月(4)二週洗刷一次。"
-"(3)","15","一位品德與修養良好的廚師是指其人(1)很會做名菜(2)服裝儀容整(3)待人和氣、能與同事協調合作(4)很有交際手腕。"
-"(4)","16","廚師應有(1)追求財富(2)保持現狀(3)積極求名(4)終身學習之認知,切不可視增進自己專業知能之學習為畏途"
-"(2)","17","一位令人尊敬的廚師應具備的職業道德為(1)經常參加比賽、爭取名聲(2)守時守分、注重服務精神(3)利潤第一、品質其次(4)力求表現突顯自我。"
-"(4)","18","碰到挑剔的顧客,有職業道德的廚師應(1)多加點調味料,使菜餚味重(2)偷工減料(3)表示材料不足,無法供應(4)用心做菜、加強服務、爭取顧客認同。"
-"(4)","19","一位敬業的廚師應有什麼心態?(1)將菜餚做得色、香、味俱全即好(2)只要將廚房環境之衛生做好(3)多花時間與主管攀交情最重要(4)看重自己的每一項工作,並熱忱投入與廚師相關之工作"
-"(1)","20","廚師的工作主要是製備餐食給顧客食用,因此工作中最需要注意的是(1)衛生習慣(2)烹調技巧(3)溝通能力(4)儀態表現"
-"(3)","21","廚師的衛生習慣最重要,因此進入廚房的第一件事是洗滌(1)抹布(2)廚具(3)雙手(4)食物材料。"
-"(4)","22","何者為優秀的中餐烹調廚師?(1)不計成本也要讓顧客滿意者(2)有主見又主觀者(3)以營業利潤考量為主者(4)顧及經營者及消費者的需求者。"
-"(1)","23","依照衛生法規相關規定,廚師工作前、如廁後,正確的洗手程序為(1)濕搓沖捧擦(2)濕捧搓沖擦(3)濕捧搓擦沖(4)搓濕捧沖擦。"
-"(2)","24","油炸食物後應(1)將油倒回新油容器中(2)將油渣過濾掉,另倒在乾淨容器中(3)將殘渣留在油內以增加香味(4)將油倒棄於水槽內。"
-"(3)","25","雙手最容易帶菌,從業人員要經常洗手,尤其是(1)工作前,大小便後(2)工作前,大小便前(3)工作前後,大小便後(4)工作後,大小便後。"
-"(3)","26","收斂性化妝水的pH值為(1)弱鹼性(2)中性(3)弱酸性(4)鹼性"
-"(2)","27","痤瘡(青春痘)的治療是誰的工作?(1)美容從業人員(2)皮膚科醫師(3)皮膚科醫師、美容從業人員均可(4)有經驗者即可。"
-"(2)","28","主廚的工作責任是管理廚務,將食材物盡其用,為的是要達到(1)創意(2)控制成本(3)消耗(4)研發新菜的目的。"
-"(4)","29","野生動物保育法規定不得宰殺野生動物(1)不宰殺但可以購買(2)偷偷的吃,不要被發現就可以(3)不要標示動物名稱,就可以販賣(4)宰殺與販賣都是違法行為。"
-"(1)","30","「粉蒸肉」之材料宜用(1)五花肉(2)里肌肉(3)豬蹄(4)豬頭肉"
-"(3)","31","一位好的廚師在烹調時對炸油如發現顏色太深、粘度太高應如何處理?(1)快點使用完(2)加一些新油比較不會浪費(3)集中回收(4)直接倒入水溝。"
-"(3)","32","食品加工產品已過期,如何處理?(1)重新貼上新標籤(2)去除原標示日期(3)銷毀處理(4)丟掉可惜,可以回收換包裝即可。"
-"(2)","33","欲檢查瓦斯漏氣的地方,最好的檢查方法為(1)以火柴點火(2)塗抹肥皂水(3)以鼻子嗅察(4)以點火槍點火測試。"
-"(2)","34","煮飯時加入何種材料可使米飯較鬆香且容易拌炒(1)鹽(2)沙拉油(3)醬油(4)香油。"
-"(4)","35","「河粉」有很多種名稱,下列何者為非?(1)粿仔條(2)粄條(3)面帕粄(4)拉麵條。"
-"(1)","36","平日所吃的白飯是指哪一類的稻米?(1)蓬萊米(2)在萊米(3)長糯米(4)圓糯米。"
-"(1)","37","為了保持茄子的色澤,可以使用下列哪一種烹調法?(1)炸(2)煎(3)滷(4)烤。"
-"(4)","38","下列何者不是保持蔬菜鮮綠的方法?(1)加鹼(2)加小蘇打(3)大火川燙(4)加酸。"
-"(1)","39","在水中加入何種調味料可以保持綠色蔬菜的翠綠?(1)鹽(2)醋(3)糖(4)油。"
-"(3)","40","將蔬菜打成蔬菜汁飲用時哪一種維生素較容易流失?(1)維生素A(2)維生素B(3)維生素C(4)類胡蘿蔔素。"
-"(1)","41","芥菜中含有較多的何種色素?(1)葉綠素(2)花青素(3)類胡蘿蔔素(4)茄紅素。"
-"(1)","42","新鮮蔬菜烹調時火候應(1)旺火快炒(2)微火慢炒(3)旺火慢炒(4)微火快炒。"
-"(4)","43","下列何者不屬於蔬菜?(1)豌豆夾(2)皇帝豆(3)四季豆(4)綠豆"
-"(1)","44","一般生鮮蔬菜之前處理宜採用(1)先洗後切(2)先切後洗(3)先泡後洗(4)洗、切、泡、醃無一定的順序"
-"(1)","45","下列何者屬於辛香料?(1)蔥、薑、蒜(2)醬油、八角(3)鹽、味精(4)蔥、胡椒。"
-"(2)","46","食物安全的供應溫度是指(1) 5~60℃ (2)60℃以上、7℃以下(3) 100℃以上、40℃以下(4)40~100℃。"
-"(4)","47","下列有關食物的儲藏何者為錯誤(1)新鮮屋鮮奶存放在5℃以下的冷藏室(2)冰淇淋儲放在-18℃以下的冷凍庫(3)利樂包(保久乳)妝乳品可存放在乾貨庫房中(4)開罐後的奶粉為防變質宜整罐儲放在冰箱中"
-"(4)","48","食物烹調的原則宜為(1)調味料愈多愈好(2)味精用量為食物重量的百分之五(3)運用簡便的高湯塊(4)原味烹調。"
-"(1)","49","涼拌小黃瓜是屬於(1)生拌(2)熟拌(3)熱拌(4)溫拌"
-"(2)","50","涼拌韭菜是屬於(1)生拌(2)熟拌(3)熱拌(4)生熟混拌"
-"(3)","51","將生的食材或經過處理、熟製後的食材,與調味料拌勻,即可食用的菜餚,此烹調技法稱為(1)煮(2)川(3)拌(4)炒"
-"(2)","52","利用水蒸氣的溫度,使食材熟透的一種烹調技巧稱為(1)煮(2)蒸(3)拌(4)炒。"
-"(4)","53","為使食材具有特殊香味的烹調法,以小火慢煮的方式,稱為(1)煮(2)川(3)炒(4)滷。"
-"(2)","54","三色蛋所使用的三種蛋是(1)鴨蛋、滷蛋、鹹蛋(2)雞蛋、皮蛋、鹹蛋(3)雞蛋、皮蛋、滷蛋(4)鴨蛋、雞蛋、鹹蛋。"
-"(2)","55","以發酵方法製作泡菜,其酸味是來自於醃漬時的(1)碳酸菌(2)乳酸菌(3)酵母菌(4)酒釀。"
-"(2)","56","添加相同比例量的水於糯米中,烹煮後的圓糯米比尖糯米之質地(1)較硬(2)較軟(3)較鬆散(4)相同。"
-"(1)","57","含有筋性的澱粉類(1)麵粉(2)玉米粉(3)太白粉(4)甘藷粉。"
-"(2)","58","下列何種澱粉以手捻之有滑感?(1)麵粉(2)太白粉(3)泡達粉(4)在來米粉。"
-"(3)","59","花生與下列何種食物性質差異最大?(1)核桃(2)腰果(3)綠豆(4)杏仁。"
-"(2)","60","製作包子之麵粉宜選用(1)低筋麵粉(2)中筋麵粉(3)高筋麵粉(4)澄粉。"
-"(1)","61","麵糰添加下列何種調味料可促進其延展性?(1)鹽(2)胡椒粉(3)糖(4)醋。"
-"(4)","62","黏性最大的米為(1)蓬萊米(2)在來米(3)胚芽米(4)糯米"
-"(3)","63","製作油飯時,為使其口感較佳,較常選用(1)蓬萊米(2)在來米(3)長糯米(4)圓糯米"
-"(4)","64","銀芽是指(1)綠豆芽(2)黃豆芽(3)苜蓿芽(4)去掉頭尾的綠豆芽"
-"(3)","65","下列何者為較新鮮的蛋?(1)蛋殼光滑者(2)氣室大的蛋(3)濃厚蛋白量較多者(4)蛋白彎曲度小的。"
-"(2)","66","製作蒸蛋時,添加何種調味料將有助於增加其硬度?(1)蔗糖(2)鹽(3)醋(4)酒。"
-"(2)","67","下列哪一種為天然膨大劑?(1)發粉(2)酵母(3)小蘇打(4)阿摩尼亞。"
-"(4)","68","如貯藏不當易產生黃麴毒素的食品是(1)蛋(2)肉(3)魚(4)花生。"
-"(3)","69","因存放日久而發芽以致產生茄靈毒素,不能食用之食物是(1)洋蔥(2)胡蘿蔔(3)馬鈴薯(4)毛豆。"
-"(2)","70","下列食品何者含澱粉質較多?(1)荸薺(2)馬鈴薯(3)蓮藕(4)豆薯(刈薯)"
-"(3)","71","菜名中含有「雙冬」二字,常見的是哪二項材料?(1)冬瓜、冬筍(2)冬菇、冬菜(3)冬菇、冬筍(4)冬菇、冬瓜"
-"(2)","72","買雞蛋時宜選購(1)蛋殼光潔平滑者(2)蛋殼乾淨且粗糙者(3)蛋殼無破損即可(4)蛋殼有特殊顏色者"
-"(1)","73","選購皮蛋時宜選(1)蛋殼表面與生蛋一樣,無黑褐色斑點者(2)蛋殼有許多粗糙斑點者(3)蛋殼光滑即好,有無斑點皆不重要(4)價格便宜者。"
-"(2)","74","豆腐是以(1)花豆(2)黃豆(3)綠豆(4)紅豆為原料製作而成的"
-"(3)","75","經烹煮後顏色較易保持綠色的蔬菜為(1)小白菜(2)空心菜(3)芥蘭菜(4)青江菜。"
-"(3)","76","鹹蛋一般是以(1)火雞蛋(2)鵝蛋(3)鴨蛋(4)鴕鳥蛋醃漬而成"
-"(1)","77","採購蔬果應考慮先之要項為(1)生產季節與市場價格(2)形狀與顏色(3)冷凍品與冷藏品(4)重量與品名。"
-"(3)","78","空心菜是夏季盛產的蔬菜屬於(1)根莖類(2)花果類(3)葉菜類(4)莖球類。"
-"(4)","79","菜名中有「發財」二字的菜,其所用材料通常會有(1)香菇(2)金針(3)蝦米(4)髮菜。"
-"(1)","80","封罐良好的罐頭食品保存約(1) 3年(2) 5年(3) 7年(4)9年"
-"(2)","81","乾燥金針容易有(1)一氧化硫(2)二氧化硫(3)氯化鈉(4)氫氧化鈉殘留過量的問題,所以挑選金針時,以有優良金針標誌者為佳"
-"(3)","82","魚類的脂肪分佈在(1)皮下(2)魚背(3)腹部(4)魚肉為多"
-"(1)","83","儲藏冷凍肉類的溫度應控制在(1) -18℃ (2) -5℃ (3) 0℃ (4)5℃以下。"
-"(1)","84","避免購買具有土味的淡水魚,其分辨方法可由(1)魚鰓的黏膜細胞(2)魚身(3)魚鰭(4)魚尾所散發的味道得知。"
-"(3)","85","螃蟹最肥美之季節為(1)春(2)夏(3)秋(4)冬季"
-"(3)","86","「紅燒下巴」的下巴是指(1)豬頭(2)舌頭(3)魚頭(4)猴頭菇"
-"(4)","87","一般作為「紅燒划水」的材料,是使用草魚的(1)頭部(2)背部(3)腹部(4)尾部"
-"(1)","88","正常的新鮮肉類色澤為(1)鮮紅色(2)暗紅色(3)灰紅色(4)褐色"
-"(1)","89","雞肉中最嫩的部分是(1)雞柳(2)雞腿肉(3)雞胸肉(4)雞翅膀。"
-"(3)","90","炸豬排時宜使用豬的(1)後腿肉(2)前腿肉(3)里肌肉(4)五花肉"
-"(3)","91","烹調豬肉一定要熟透,其主要原因是為了防止何種物質危害健康?(1)血水(2)硬筋(3)寄生蟲(4)抗生素。"
-"(3)","92","一般深色的肉比淺色的肉所含(1)礦物質(2)蛋白質(3)鐵質(4)磷質為多。"
-"(2)","93","為使製作的獅子頭(肉丸)質脆味鮮,最適宜添加下列何物來改變肉的質地?(1)豆腐(2)荸薺(3)蓮藕(4)牛蒡。"
-"(1)","94","肉牛屠體中,肉質較硬,適合長時間燉煮的部位為(1)腱子肉(2)肋條(3)腓力(4)沙朗。"
-"(2)","95","下列魚類何者屬於海水魚?(1)草魚(2)鯧魚(3)鯽魚(4)鰱魚"
-"(1)","96","深色醬油較適用於何種烹調法(1)紅燒(2)炒(3)蒸(4)煎"
-"(2)","97","皮脂分泌過少的皮膚是(1)油性皮膚(2)乾性皮膚(3)中性皮膚(4)混合性皮膚。"
-"(3)","98","皮膚所須之營養素由(1)神經(2)肌肉(3)血液(4)脂肪供應"
-"(1)","99","皮膚有體溫調節的作用,受熱時血管會(1)擴張(2)收縮(3)散發(4)分泌。"
-"(2)","100","患者抱怨頭痛,暈眩皮膚乾而紅,體溫高達攝氏41度者為(1)暈倒(2)中暑(3)中毒(4)癲癇。"
-"(2)","101","何者不是修眉的用具?(1)安全刀片(2)尖頭的剪刀(3)圓頭的剪刀(4)眉鋏(鑷子)。"
-"(3)","102","狐臭是下列哪種腺體的分泌物在細菌的分解下所產生的異臭?(1)皮脂腺(2)小汗腺(3)頂漿腺(4)淋巴腺"
-"(2)","103","圓型臉的眉型應畫成(1)直線眉(2)角度眉(3)短眉(4)下垂眉為宜。"
-"(1)","104","柔軟性化妝水的功能為(1)清潔毛孔(2)收斂毛孔(3)殺菌作用(4)防止過敏。"
-"(3)","105","適合初次化妝者使用的粉底是(1)粉條(2)水粉餅(3)粉底液(4)蓋斑膏。"
-"(4)","106","適用於日間的保養品,應備有(1)滋養的作用(2)補充油質的作用(3)防止乾燥的作用(4)防止紫外線的作用。"
-"(2)","107","無刺激性、具安撫鎮靜作用的保養品較適用於(1)乾性(2)敏感性(3)中性(4)油性皮膚。"
-"(3)","108","蒸臉噴霧有殺菌、消炎作用,是因噴霧中含有(1)雙氧(2)過氧(3)臭氧(4)酸氧。"
-"(4)","109","冬季化妝,粉底選擇首應注意那些特性(1)耐水(2)耐汗(3)防曬(4)滋潤成分高。"
-"(4)","110","表皮層中最新的細胞是產生在(1)角質層(2)顆粒層(3)有棘層(4)基底層。"
-"(1)","111","皮膚能將外界刺激傳遞到大腦,是因皮膚有(1)神經(2)血管(3)肌肉(4)脂肪。"
-"(4)","112","純色是指色彩裡沒有(1)青色(2)紅色(3)綠色(4)白或黑色的成份。"
-"(4)","113","能平衡皮膚酸鹼值、補充角質水分的是(1)乳液(2)面霜(3)面膜(4)化妝水。"
-"(2)","114","油性皮膚欲改善臉部出油狀態宜加強(1)柔軟化妝水(2)收斂化妝水(3)滋養化妝水(4)美白化妝水。"
-"(4)","115","化妝品含有SPF物質,具備(1)收斂作用(2)營養作用(3)美白作用(4)防曬作用。"
-"(3)","116","皮膚最薄的部位是(1)手掌(2)腳底(3)眼瞼(4)額頭"
-"(2)","117","護理青春痘時,應著重(1)按摩(2)清潔、消炎(3)擠壓(4)去角質。"
-"(2)","118","不適合全臉使用的是(1)粉條(2)蓋斑膏(3)粉膏(4)蜜粉"
-"(3)","119","標準臉寬是(1)沒有一定標準(2)大約15cm左右(3)自身5個眼睛的寬度(4)5個嘴的寬度"
-"(2)","120","化妝水類的保養品,其使用方法是以(1)海綿(2)化妝棉(3)粉撲(4)面紙沾取使用。"
-"(3)","121","全臉油膩,尤其在鼻子周圍及臉部中央部位更多油分,容易脫妝、毛孔易堵塞、易變黑的是屬於?(1)混合性肌膚(2)中性肌膚(3)油性肌膚(4)面皰肌膚"
-"(1)","122","按摩霜最主要功能為(1)協助按摩時,手部的滑動順暢(2)去除角質細胞(3)預防小皺紋提早出現(4)平衡酸鹼度"
-"(4)","123","人的皮膚可藉由陽光合成哪一個維生素?(1)維生素A(2)維生素B(3)維生素C(4)維生素D。"
-"(1)","124","角質層為死細胞,含有多少水分是最理想?(1)10~20%(2) 20~25% (3) 25~30% (4)30~40%。"
-"(4)","125","在皮膚構造下而含有大量的脂肪細胞,可當能量來消耗並保護皮膚是哪一層?(1)基底層(2)顆粒層(3)表皮層(4)皮下組織"
-"(1)","126","表皮中唯一可以分裂複製的細胞是哪一層?(1)基底層(2)透明層(3)有棘層(4)角質層"
-"(2)","127","正確洗手可有效預防何種疾病之傳染?(1)登革熱(2)腸病毒(3)肺結核(4)破傷風。"
-"(3)","128","按摩時應該使用(1)清潔霜(2)隔離霜(3)按摩霜(4)潔膚乳"
-"(2)","129","美容從業人員工作前,應以(1)自來水(2)肥皂水(3)碘酒(4)蒸餾水先清潔雙手。"
-"(3)","130","卸妝時,應由下列哪個部位先行卸妝?(1)雙頰(2)額頭(3)眼、唇(4)下顎。"
-"(4)","131","按摩時常用的手指是(1)中指、小指(2)食指、中指(3)小指、無名指、指腹(4)中指、無名指。"
-"(2)","132","按摩力量宜輕柔的是(1)額頭(2)眼睛(3)太陽穴(4)臉頰。"
-"(3)","133","為加強眼部立體感,可在眉骨處抹上何種眼影?(1)暗色(2)灰色(3)明亮色(4)褐色。"
-"(2)","134","塗抹粉底的化妝用具是(1)粉撲(2)海綿(3)面紙(4)化妝棉"
-"(1)","135","藉著水份分泌及蒸發來散發身體熱量的構造是(1)小汗腺(2)皮脂腺(3)大汗腺(4)胸腺。"
-"(1)","136","下列有關化妝品的使用與保存,何者錯誤?(1)為了避免污染,通常以手指直接取用(2)化妝品的保存宜避免日光直射(3)變質的化妝品,應馬上丟棄,不要繼續使用(4)使用化妝品,若引起皮膚炎或其他症狀,宜速求診於皮膚科醫師。"
-"(3)","137","知性化妝的唇膏宜選用(1)粉紅色(2)橘紅色(3)褐色系(4)玫瑰色。"
-"(2)","138","毛髮突出於皮膚表面的部份稱為(1)毛囊(2)毛幹(3)毛根(4)毛球。"
-"(3)","139","人體熱量有80%靠(1)肺(2)鼻子(3)皮膚(4)唇來發散,以調節體溫。"
-"(2)","140","粉膏擦勻後,為固定化妝宜再使用(1)腮紅按勻(2)蜜粉按勻(3)粉條按勻(4)粉霜按勻。"
-"(1)","141","下列何處皮脂腺較發達?(1)鼻子(2)手掌(3)腳底(4)臉頰"
-"(3)","142","短眉型給人有(1)溫柔感(2)成熟感(3)年輕感(4)嫵媚感"
-"(1)","143","身體沒有皮脂腺的部位是(1)手掌(2)背部(3)臉部(4)腰部"
-"(2)","144","健康皮膚的pH值約為(1) 7 (2) 5~6 (3) 3~4(4)9~10"
-"(3)","145","「T」字部位是指額頭,鼻子及(1)臉頰(2)太陽穴(3)下巴(4)眼眶。"
-"(1)","146","金黃色系的化妝,不包含(1)白色(2)黃色(3)棕色(4)金色"
-"(2)","147","紅色的對比色是(1)黃色(2)綠色(3)藍色(4)紫色"
-"(1)","148","能表現高雅、神秘、女性美的眼影是何種顏色?(1)紫色(2)咖啡色(3)綠色(4)橘色。"
-"(2)","149","指甲美化之色彩應配合(1)鼻影(2)唇膏(3)眼線(4)睫毛的顏色"
-"(1)","150","在粉底的色調中,使用後可使臉頰顯得豐滿的顏色是(1)明色(2)暗色(3)基本色(4)綠色。"
-"(1)","151","可產生嬌美、溫柔感覺的色彩是(1)粉紅色(2)紅色(3)褐色(4)綠色。"
-"(2)","152","色彩中具警惕作用的是(1)紅色(2)黃色(3)黑色(4)綠色"
-"(3)","153","色相環中,深藍色是屬於(1)暖色(2)中間色(3)寒色(4)無彩色"
-"(3)","154","指壓是利用(1)指尖(2)指壓器(3)指腹(4)手掌來施壓"
-"(1)","155","基本唇型的正確描畫,首先應決定哪一個部位?(1)唇峰(2)唇角(3)左上唇(4)右下唇。"
-"(4)","156","正常頭髮的彈性在乾燥時可以拉長(1) 1/2 (2) 1/3 (3) 1/4 (4) 1/5"
-"(1)","157","左右兩手均需會用的工具是(1)吹風機(2)削刀(3)剪刀(4)電推剪。"
-"(3)","158","直吹內彎髮型吹風口很重要,應與髮片呈(1) 60° (2) 80° (3) 90° (4) 10°,其效果是使髮片蓬鬆。"
-"(1)","159","整髮時塗髮膠的主要功用是(1)固定持久(2)保養頭髮(3)柔軟頭髮(4)增加光澤。"
-"(2)","160","編髮時之頭髮狀態(1)乾燥(2)微溼(3)捲曲(4)蓬鬆才能達到編髮之效果。"
-"(3)","161","可分為正編與反編的是(1)一股編法(2)二股編法(3)三股編法(4)四股編法。"
-"(2)","162","以下何項的吹風機角度可固定髮型(1)0°~90°(2)90°~135°(3)100°~120°(4)180°~360°。"
-"(2)","163","在整髮技巧中最常使用的是(1)手捲(2)吹風(3)髮筒捲法(4)電鉗技術。"
-"(3)","164","使用髮筒時頭髮應保持(1)鬆弛(2)歪斜(3)緊直(4)捲曲,已使其完成後效果最好。"
-"(3)","165","吹髮時,頭髮的蓬鬆度與所持(1)吹風機大小(2)梳子好壞(3)梳子角度(4)吹風機好壞有密切關係。"
-"(1)","166","直吹內彎髮型時,分區髮片要挑(1)水平線(2)斜線(3)曲線(4)弧線。"
-"(2)","167","電鉗的溫度應在下列何者上試驗?(1)髮梢(2)薄紙(3)濕布(4)手指。"
-"(4)","168","剪髮時決定長度的第一片髮束是(1)分區線(2)水平線(3)垂直線(4)引導線。"
-"(1)","169","基本剪髮時分線需與裁剪線(1)平行(2)垂直(3)放射(4)斜角裁剪。"
-"(2)","170","臉型較小者,要讓臉型有向外延伸的效果,捲髮方向宜採(1)向心式往前捲法(2)離心式向後捲法(3)上捲法(4)下捲法。"
-"(2)","171","髮筒往下的捲法能使頭髮呈現(1)直髮(2)內彎或波浪(3)外翹(4)無效果。"
-"(2)","172","一個成功的電鉗轉動動作是以(1)手臂(2)手指(3)手肘(4)手掌來轉動把手向前或向後。"
-"(3)","173","如電鉗太熱時,在使用前應先將其(1)加溫(2)超溫(3)冷卻(4)定溫。"
-"(1)","174","髮質是細柔或粗糙,所使用電鉗的溫度(1)不同(2)相同(3)不一定(4)隨自己意思"
-"(2)","175","電鉗使用完畢應(1)置於工作檯方便取用(2)置於安全地方冷卻(3)隨意置放(4)立即收進工具箱。"
-"(1)","176","電鉗是利用導熱圓棒產生(1)熱(2)水(3)煙(4)火,使頭髮的構造在瞬間內改變"
-"(2)","177","使用電鉗整髮時頭髮應是(1)半溼(2)乾的(3)溼的(4)不一定"
-"(3)","178","電鉗操作形成的波浪或鬈曲是(1)永久性(2)半永久性(3)暫時性(4)視情況而定的。"
-"(2)","179","使用電鉗時,電鉗夾髮處離頭皮至少要有(1)4公分(2) 2.5公分(3) 6公分(4)1.5公分。"
-"(4)","180","理想的洗髮溫度為(1) 23°C~27°C (2) 27°C~32°C (3) 32°C~37°C (4) 38°C~42°C。"
-"(1)","181","髮捲大小與波浪度關係(1)髮捲大波浪度大(2)髮捲大波浪度小(3)髮捲小波浪度大(4)沒關係。"
-"(2)","182","沖水時應以(1)指尖(2)指腹(3)手心(4)手刀做N型摩擦"
-"(1)","183","含藥洗髮劑標示(1)使頭髮變黑(2)清潔頭髮(3)潤髮(4)去頭皮屑是違法產品。"
-"(3)","184","編髮最重視(1)底盤寬度(2)取髮角度(3)底盤的寬度與取髮角度(4)頭髮軟硬。"
-"(1)","185","為配合編髮的方便須使用何種梳子? (1)尖尾梳(2)小關刀(3)排骨梳(4)九排梳。"
-"(2)","186","染髮或冷燙的時間最好相隔(1)一天(2)一星期(3)同時(4)一個月。"
-"(4)","187","編結時應注意(1)順著髮向(2)順著髮根(3)順著髮流(4)順著頭形貼緊頭皮,並將每一束梳得光滑平順"
-"(1)","188","毛髮的成長速度每天約(1)0.2~0.5mm(2) 0.2mm (3) 0.01m (4) 3mm"
-"(2)","189","毛髮的生命週期在成長期,毛乳頭不斷供給養分時間約幾年?(1)1~5年(2)2~6年(3)4~8年(4)2~8年。"
-"(2)","190","洗髮時間太短會讓客人覺得馬虎,時間太長又招致客人疲勞厭煩,且傷害髮質,所以洗髮的時間以(1) 3~5 (2) 10~15 (3) 25~30(4)30~40分鐘為最適宜。"
-"(3)","191","患有嚴重頭皮疾病的顧客(1)要(2)拒絕(3)可以(4)不一定為其做美髮服務。"
-"(3)","192","理燙髮從業人員發現顧客患有(1)心臟病(2)精神病(3)傳染性皮膚病(4)胃腸病者應予拒絕服務"
-"(2)","193","理燙美髮從業人員應接受定期健康檢查(1)每半年一次(2)每年一次(3)每二年一次(4)就業時檢查一次就可以"
-"(2)","194","我國的吹風機所採用電壓為(1)100V (2) 110V (3) 200V (4) 220V"
-"(2)","195","具有破壞毛髮組織作用的髮品是(1)洗髮劑(2)燙髮、染髮劑(3)營養劑(4)髮膠"
-"(1)","196","分髮時可使用(1)尖尾梳(2)S型梳(3)大齒梳(4)齒形梳。"
-"(4)","197","潮濕的毛髮,使用熱度達攝氏(1)25度(2)35度(3)45度(4)55度則角蛋白質開始變化"
-"(2)","198","有效的吹出線條髮型的梳子是(1)九排梳(2)排骨梳(3)圓梳(4)小板梳。"
-"(3)","199","任何髮型的剪法都需先設定(1)中心線(2)水平線(3)引導線(4)側中線。"
-"(1)","200","若要剪出凹狀瀏海時把頭髮拉往(1)中間(2)左側(3)右側(4)左右兩側剪。"
-"(3)","201","對受傷部位較大,且肢體粗細不等時,應用(1)托臂法(2)八字形包紮法(3)螺旋形包紮法(4)環狀包紮法來包紮。"
-"(1)","202","照射紅外線時為什麼要替顧客戴眼罩(1)防止強烈的光線直接照射(2)燈的顏色關係(3)習慣問題(4)防熱作用。"
-"(1)","203","烹調下列何種蔬菜,容易有變色的現象?(1)茄子(2)地瓜(3)胡蘿蔔(4)茭白筍。"
-"(2)","204","油的沸騰溫度比水的沸騰溫度?(1)無法比較(2)高(3)低(4)一樣。"
-"(3)","205","屬於春季盛產的蔬菜是(1)麻竹筍(2)蓮藕(3)百合(4)大白菜"
-"(1)","206","選購蛤蜊應選外殼(1)緊閉(2)微開(3)張開(4)粗糙者。"
-"(2)","207","下列何處沒有毛髮?(1)皮膚(2)嘴唇(3)頭皮(4)下巴"
-"(3)","208","最理想的皮膚類型是(1)混合性皮膚(2)乾性皮膚(3)中性皮膚(4)油性皮膚。"
-"(1)","209","下列何者是皮膚老化的現象之一(1)皮膚乾燥(2)有光澤(3)油脂分泌多(4)有彈性。"
-"(2)","210","皮膚對於冷、熱、碰觸有反應,因為它有(1)血液(2)神經(3)淋巴液(4)汗腺及皮脂腺。"
-"(3)","211","依化妝品衛生管理條例規定,化妝品包裝必須刊載(1)商標(2)規格(3)成份(4)售價"
-"(2)","212","標準的眉毛位置應在(1)額頭的1/2處(2)額頭1/3處(3)額頭1/4處(4)額頭1/5處。"
-"(4)","213","乾燥肌膚在飲食建議哪種營養素,以保持皮膚柔軟健康?(1)維生素C(2)維生素E(3)維生素D(4)維生素B群及維生素E。"
-"(2)","214","洗手的效果下列何者最佳?(1)沖洗(2)沖洗後,抹肥皂再沖洗(3)用水盆來洗手(4)共用水盆洗手。"
-"(2)","215","乾性肌膚的主要特徵之一是(1)油分多(2)水分少(3)紋路粗(4)毛孔大。"
-"(3)","216","皮膚最外面的保護層稱為(1)真皮(2)脂肪組織(3)表皮(4)皮下組織。"
-"(3)","217","皮脂腺的分佈,那個部位最少?(1)額部(2)兩頰(3)四肢(4)鼻"
-"(4)","218","顧客皮膚保養時,其隨身的貴重首飾最好是(1)為顧客取下(2)戴著無妨(3)戴首飾部位勿去碰它(4)請顧客自行取下。"
-"(1)","219","有抑制神經或肌肉機能亢進之效果是(1)指壓法(2)扣打法(3)顫動法(4)揉撚法。"
-"(4)","220","洗髮前按摩之目的是(1)提昇洗髮技術(2)使洗髮享受化(3)提升服務品質(4)以上皆是。"
-"(3)","221","過度的使用強鹼洗髮精來洗頭髮會使頭髮(1)更強壯(2)更潤滑(3)更乾燥(4)更柔軟。"
-"(4)","222","編髮之注意事項為(1)頭髮梳順,力量均勻(2)底盤大小厚薄一致(3)注意取髮角度(4)以上皆是。"
-"(1)","223","洗髮時較不易損害髮質是用(1)洗髮精(2)清潔劑(3)肥皂(4)沙拉脫。"
-"(4)","224","髮質柔順容易梳理是(1)受損髮質(2)缺乏彈性髮質(3)乾性髮質(4)健康髮質。"
-"(4)","225","何種腮紅畫法,又稱為娃娃妝畫法?(1)成熟感(2)自然感(3)現代感(4)可愛感。"
-"(3)","226","修飾用粉底何種適合用於遮蓋泛紅的膚色?(1)黃色(2)紫色(3)綠色(4)粉紅色。"
-"(1)","227","長形臉服裝領口設計宜選擇(1)圓形領口(2)V形衣領(3)長方形領口(4)低胸領"
-"(2)","228","色彩與T.P.O.的配合中,夜晚在日光燈下宜採用何種色系的化妝?(1)金黃色系(2)粉紅色系(3)灰色系(4)綠色系。"
-"(2)","229","隔離霜劑型的呈現不包括(1)乳狀(2)液狀(3)凝膠狀(4)霜狀"
-"(2)","230","選擇假睫毛時最理想的是比自己原睫毛的長度,再加長多少為宜?(1)0.1公分(2)0.2公分(3)0.3公分(4)0.4公分。"
-"(4)","231","拔眉毛時為減輕疼痛,眉夾或鑷子最好靠近下列哪個部位?(1)眉頭(2)眉尾(3)毛梢(4)毛根。"
-"(4)","232","夏季化妝宜使用何種粉底具防水及耐汗之功能?(1)粉霜(2)粉膏(3)蜜粉(4)水粉餅。"
-"(2)","233","香水不宜擦拭的部位為(1)手肘內側(2)腋下(3)耳後(4)手腕內側。"
-"(3)","234","下列化妝品何種香味維持時間最長?(1)古龍水(2)花露水(3)香精(4)香水。"
-"(2)","235","標準唇型上下唇的厚度比為(1)1:1 (2) 1:1.2 (3) 10.2 (4) 1:0.5。"
-"(4)","236","化妝臉部粉底的選擇,宜與身體何部位進行比對,選出之色調接近?(1)手心(2)手臂(3)手背(4)下顎。"
-"(2)","237","香水化妝品含有何種成分,使用後會危害人體視神經?(1)凡士林(2)甲醇(3)蓖麻油(4)羊毛脂。"
-"(4)","238","標準型臉型其眉毛的眉峰位於何處,自眉頭開始的(1)1/4處(2)1/2處(3)1/3處(4)2/3內側處。"
-"(3)","239","所謂色彩的飽和狀態指的是(1)色相(2)色度(3)彩度(4)彩相"
-"(4)","240","毛髮的顏色有下列哪幾種顏色,何者正確?(1)黑、紫、紅、黃(2)黑、藍、紅、黃(3)黑、綠、紅、黃(4)黑、褐、紅、黃。"
-"(2)","241","下列何種捲法在整髮中是一種沒有方向性的基礎捲法?(1)上鬈(2)直立鬈(3)下鬈(4)夾。"
-"(3)","242","頭癬的病原體下列何者正確?(1)濾過性病毒(2)披衣菌(3)黴菌(4)桿菌。"
-"(2)","243","發生期的毛髮開始長出新生髮約需的時間下列何者正確?(1)2~4星期(2)2~5星期(3)2~4個月(4)2~5個月。"
-"(1)","244","潤絲精的pH值,下列何者正確?(1)酸性(2)強酸性(3)鹼性(4)強鹼性。"
-"(4)","245","下列何種剪法可做打薄,調整髮量,短髮或髮緣線的整理?(1)扭轉剪法(2)滑剪法(3)飛剪法(4)推剪法。"
-"(3)","246","多少的取髮角度,燙後效果呈現平均,自然好梳理?(1) 45° (2) 60° (3) 90° (4) 120°。"
-"(3)","247","下列何者是由髮尾朝向髮根梳的一種技巧?(1)髮梳(2)挑梳(3)逆梳(4)尖尾梳。"
-"(3)","248","滲透型永久性染劑進入皮質層與原來色素粒子結合是什麼作用?(1)物理作用(2)還原作用(3)氧化作用(4)合成作用"
-"(3)","249","標準冷燙底盤大都採用(1)弧型(2)方形(3)長方形(4)三角形適用於任何髮型之冷燙底盤"
-"(2)","250","推剪是要讓短髮厚度平均,利用拿梳子的角度來控制推剪時斜度為多少度的剪法?(1) 15° (2) 45° (3) 60° (4) 90°"
-`;
+        <div id="reviewList"></div>
+      </div>
+    </section>
+  </div>
 
-        let allQuestions = [];
-        
-        // App State
-        let selectedQuestions = [];
-        let currentQuestionIndex = 0;
-        let userAnswers = {}; // { qId: optionIndex }
-        let timerInterval;
-        let elapsedSeconds = 0;
-        let userInfo = { id: '', name: '' };
-        let quizSettings = { count: 50, start: 1, end: 250 };
+  <!-- In-page Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="modalTitle">確定要繳交試卷嗎？</h3>
+      <p id="modalMessage" style="font-size:1.15rem;color:var(--ink-soft);margin:0;"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn-secondary">繼續作答</button>
+        <button type="button" id="modalConfirmBtn" class="btn-secondary btn-peach">確定繳交</button>
+      </div>
+    </div>
+  </div>
 
-        // DOM Elements
-        const screens = {
-            home: document.getElementById('home-screen'),
-            quiz: document.getElementById('quiz-screen'),
-            result: document.getElementById('result-screen')
-        };
-        const timerDisplay = document.getElementById('timer-display');
-        const timeValue = document.getElementById('time-value');
+  <div id="toast" class="toast hidden"></div>
 
-        // Initialization
-        window.onload = () => {
-            parseCSVData();
-            setupEventListeners();
-        };
+  <script>
+    const QUESTION_BANK = [{"id":1,"ans":4,"stem":"一般化妝品之用途不得宣稱，具有下列哪種效果？","options":["掩飾體臭","修飾容貌","潤澤肌膚","瘦身塑身"],"exp":"依我國《化粧品衛生安全管理法》，一般化粧品用途為清潔、潤澤肌膚、修飾容貌或掩飾體臭，不得宣稱涉及改變身體結構或醫療效能之「瘦身塑身」效果。"},{"id":2,"ans":2,"stem":"染髮劑、燙髮劑是屬於哪一類化妝品？","options":["一般化妝品","含藥化妝品","化妝品色素","洗髮用化妝品"],"exp":"染髮劑、燙髮劑含有特定化學成分，依傳統分類屬於「含藥化妝品」（現行法規稱「特定用途化粧品」），須經核准查驗登記。"},{"id":3,"ans":4,"stem":"急救箱內藥品","options":["可以用多久就用多久","等要用時再去買","用完就算了","應有標籤並注意使用期限隨時補換"],"exp":"急救箱內藥品應清楚標示品名與用途標籤，並定期檢查保存期限、隨時汰舊換新，以確保緊急使用時安全有效。"},{"id":4,"ans":4,"stem":"急救箱要放在","options":["高高的地方","上鎖的櫃子","隨便","固定且方便取用的地方"],"exp":"急救箱應放置於「固定且方便取用」的明顯位置，不可上鎖或置於過高處，以免緊急事故時延誤搶救。"},{"id":5,"ans":4,"stem":"下列情況何者最為急迫","options":["休克","大腿骨折","肘骨骨折","大動脈出血"],"exp":"「大動脈出血」失血極快，短時間內即會危及生命，在急救處理順序中屬於最急迫須立即止血的狀況。"},{"id":6,"ans":4,"stem":"咳嗽或打噴嚏時","options":["順其自然","面對顧客","以手遮住口鼻","以手帕或衛生紙遮住口鼻"],"exp":"咳嗽或打噴嚏時應以「手帕或衛生紙」遮住口鼻（或以手肘內側遮擋）並隨即洗手，避免飛沫散播或以裸手直接沾染病菌。"},{"id":7,"ans":4,"stem":"改善環境衛生是","options":["衛生機關","環保機關","清潔隊員","人人都有的責任"],"exp":"維護並改善環境衛生需要全民共同配合落實，是「人人都有的責任」，而非單靠衛生或環保機關。"},{"id":8,"ans":3,"stem":"對待顧客的態度最忌","options":["熱誠的服務","溫馨的微笑","漠不關心","輕聲細語"],"exp":"服務業對待顧客首重親切與尊重，最忌諱「漠不關心」的冷淡態度。"},{"id":9,"ans":3,"stem":"登革熱之傳染源為","options":["三斑家蚊","環蚊","埃及斑蚊或白線斑蚊","鼠蚤"],"exp":"登革熱是由「埃及斑蚊」或「白線斑蚊」叮咬傳播病毒；三斑家蚊主要傳播日本腦炎，鼠蚤傳播鼠疫。"},{"id":10,"ans":2,"stem":"肺結核的預防接種為","options":["沙賓疫苗","卡介苗","免疫球蛋白","三合一混合疫苗"],"exp":"預防肺結核（結核病）的標準疫苗為「卡介苗」（BCG）；沙賓疫苗預防小兒麻痺。"},{"id":11,"ans":2,"stem":"火災報警應打","options":["112","119","104","105"],"exp":"臺灣發生火災或緊急救護時應撥打「119」報案；110 為報警，112 為行動電話緊急救難專線。"},{"id":12,"ans":1,"stem":"含維生素A酸之面霜，係用於","options":["預防面皰","美白皮膚","保養皮膚","止汗臭"],"exp":"維生素 A 酸可促進角質代謝、抑制皮脂過度分泌與毛孔阻塞，臨床上主要用於「預防與治療面皰（青春痘）」。"},{"id":13,"ans":1,"stem":"下列成分，何者屬於水溶性？","options":["天然維他命C","天然維他命A","天然維他命E","綿羊油"],"exp":"維生素 C 與 B 群屬於「水溶性維生素」；維生素 A、D、E、K 與綿羊油皆屬脂溶性成分。"},{"id":14,"ans":1,"stem":"預防登革熱的方法，營業場所插花容器及冰箱底盤至少應（　）洗刷一次。","options":["一週","三週","一個月","二週"],"exp":"斑蚊從卵孵化為成蚊約需 7～10 天，因此營業場所插花容器與冰箱底盤至少應「一週」洗刷一次以徹底清除孳生源。"},{"id":15,"ans":3,"stem":"一位品德與修養良好的廚師是指其人","options":["很會做名菜","服裝儀容整潔","待人和氣、能與同事協調合作","很有交際手腕"],"exp":"品德與修養良好的廚師重視團隊精神與個人涵養，表現為「待人和氣、能與同事協調合作」。"},{"id":16,"ans":4,"stem":"廚師應有","options":["追求財富","保持現狀","積極求名","終身學習之認知，切不可視增進自己專業知能之學習為畏途"],"exp":"餐飲技術與食安知識日新月異，專業廚師應抱持「終身學習」的認知，持續精進專業知能。"},{"id":17,"ans":2,"stem":"一位令人尊敬的廚師應具備的職業道德為","options":["經常參加比賽、爭取名聲","守時守分、注重服務精神","利潤第一、品質其次","力求表現、突顯自我"],"exp":"令人尊敬的廚師應具備「守時守分、注重服務精神」的職業道德，將食品衛生與顧客滿意置於首位。"},{"id":18,"ans":4,"stem":"碰到挑剔的顧客，有職業道德的廚師應","options":["多加點調味料，使菜餚味重","偷工減料","表示材料不足，無法供應","用心做菜、加強服務、爭取顧客認同"],"exp":"面對挑剔顧客時，有職業道德的廚師應虛心傾聽、「用心做菜、加強服務」以贏得顧客認同，切忌偷工減料或敷衍。"},{"id":19,"ans":4,"stem":"一位敬業的廚師應有什麼心態？","options":["將菜餚做得色、香、味俱全即好","只要將廚房環境之衛生做好","多花時間與主管攀交情最重要","看重自己的每一項工作，並熱忱投入與廚師相關之工作"],"exp":"敬業的廚師應「看重自己的每一項工作，並熱忱投入」所有與廚房及餐飲服務相關的職責。"},{"id":20,"ans":1,"stem":"廚師的工作主要是製備餐食給顧客食用，因此工作中最需要注意的是","options":["衛生習慣","烹調技巧","溝通能力","儀態表現"],"exp":"廚師製備食物直接關係顧客健康與安全，因此工作中首要重視的是良好的個人與環境「衛生習慣」。"},{"id":21,"ans":3,"stem":"廚師的衛生習慣最重要，因此進入廚房的第一件事是洗滌","options":["抹布","廚具","雙手","食物材料"],"exp":"雙手最易接觸並傳播病菌，因此廚師進入廚房的第一件事應是徹底洗滌「雙手」。"},{"id":22,"ans":4,"stem":"何者為優秀的中餐烹調廚師？","options":["不計成本也要讓顧客滿意者","有主見又主觀者","以營業利潤考量為主者","顧及經營者及消費者的需求者"],"exp":"優秀的中餐烹調廚師能兼顧品質、衛生與成本控管，同時「顧及經營者及消費者的需求」。"},{"id":23,"ans":1,"stem":"依照衛生法規相關規定，廚師工作前、如廁後，正確的洗手程序為","options":["濕搓沖捧擦","濕捧搓沖擦","濕捧搓擦沖","搓濕捧沖擦"],"exp":"依我國食品衛生規範，正確洗手五步驟口訣為「濕、搓、沖、捧、擦」（淋濕→抹皂搓洗→沖淨→捧水沖龍頭→擦乾）。"},{"id":24,"ans":2,"stem":"油炸食物後應","options":["將油倒回新油容器中","將油渣過濾掉，另倒在乾淨容器中","將殘渣留在油內以增加香味","將油倒棄於水槽內"],"exp":"油炸食物後應先將油渣過濾乾淨，再另倒入乾淨耐高溫容器中妥善保存，切勿倒回新油瓶或直接倒入水槽堵塞管線。"},{"id":25,"ans":3,"stem":"雙手最容易帶菌，從業人員要經常洗手，尤其是","options":["工作前，大小便後","工作前，大小便前","工作前後，大小便後","工作後，大小便後"],"exp":"從業人員為防止交叉污染，於「工作前後」及「大小便後」皆必須徹底洗手。"},{"id":26,"ans":3,"stem":"收斂性化妝水的pH值為","options":["弱鹼性","中性","弱酸性","鹼性"],"exp":"健康肌膚表面呈弱酸性（pH 約 5～6），收斂性化妝水亦呈「弱酸性」，可平衡膚質並幫助收斂毛孔。"},{"id":27,"ans":2,"stem":"痤瘡（青春痘）的治療是誰的工作？","options":["美容從業人員","皮膚科醫師","皮膚科醫師、美容從業人員均可","有經驗者即可"],"exp":"痤瘡（青春痘）屬於皮膚疾病，其診斷與醫療治療屬於「皮膚科醫師」的專業職責，美容從業人員不得執行醫療行為。"},{"id":28,"ans":2,"stem":"主廚的工作責任是管理廚務，將食材物盡其用，為的是要達到（　）的目的。","options":["創意","控制成本","消耗","研發新菜"],"exp":"主廚管理廚務並將食材物盡其用、減少損耗，核心目的在於有效「控制成本」並維持經營效益。"},{"id":29,"ans":4,"stem":"野生動物保育法規定不得宰殺野生動物","options":["不宰殺但可以購買","偷偷的吃，不要被發現就可以","不要標示動物名稱，就可以販賣","宰殺與販賣都是違法行為"],"exp":"依《野生動物保育法》規定，保育類野生動物不得任意獵捕、宰殺，亦不得買賣或陳列販賣，宰殺與販賣皆屬違法行為。"},{"id":30,"ans":1,"stem":"「粉蒸肉」之材料宜用","options":["五花肉","里肌肉","豬蹄","豬頭肉"],"exp":"「粉蒸肉」經長時間蒸製，選用肥瘦相間的「五花肉」能使油脂滲入蒸肉粉中，口感軟嫩不乾柴。"},{"id":31,"ans":3,"stem":"一位好的廚師在烹調時對炸油如發現顏色太深、粘度太高應如何處理？","options":["快點使用完","加一些新油比較不會浪費","集中回收","直接倒入水溝"],"exp":"油炸油若出現顏色變深、黏度升高、起泡或冒煙點降低等劣化現象時，不可再食用或混入新油，應「集中回收」交由合格廠商處理。"},{"id":32,"ans":3,"stem":"食品加工產品已過期，如何處理？","options":["重新貼上新標籤","去除原標示日期","銷毀處理","丟掉可惜，可以回收換包裝即可"],"exp":"已過期的食品加工產品有衛生安全疑慮，依法應直接「銷毀處理」，嚴禁竄改日期或重新包裝。"},{"id":33,"ans":2,"stem":"欲檢查瓦斯漏氣的地方，最好的檢查方法為","options":["以火柴點火","塗抹肥皂水","以鼻子嗅察","以點火槍點火測試"],"exp":"檢查瓦斯管線漏氣最安全有效的方法是「塗抹肥皂水」觀察是否冒氣泡；嚴禁以火柴或點火槍測試以免氣爆。"},{"id":34,"ans":2,"stem":"煮飯時加入何種材料可使米飯較鬆香且容易拌炒","options":["鹽","沙拉油","醬油","香油"],"exp":"煮飯時加入少許「沙拉油」可包覆米粒表面、減少沾黏，使米飯更鬆香分明且方便後續拌炒。"},{"id":35,"ans":4,"stem":"「河粉」有很多種名稱，下列何者為非？","options":["粿仔條","粄條","面帕粄","拉麵條"],"exp":"河粉、粿仔條、粄條、面帕粄皆為在來米漿製成的米食；「拉麵條」則是以小麥麵粉製成的麵食。"},{"id":36,"ans":1,"stem":"平日所吃的白飯是指哪一類的稻米？","options":["蓬萊米","在萊米","長糯米","圓糯米"],"exp":"臺灣日常主食白飯多以口感 Q 彈微黏的「蓬萊米」（稉米）烹煮；在來米偏鬆散多用於蘿蔔糕或米苔目。"},{"id":37,"ans":1,"stem":"為了保持茄子的色澤，可以使用下列哪一種烹調法？","options":["炸","煎","滷","烤"],"exp":"茄子含水溶性花青素易氧化變褐，利用高溫「油炸」能迅速鎖色並隔絕空氣，最能保持鮮豔紫紅色澤。"},{"id":38,"ans":4,"stem":"下列何者不是保持蔬菜鮮綠的方法？","options":["加鹼","加小蘇打","大火川燙","加酸"],"exp":"葉綠素遇「酸」會失去鎂離子轉變為暗褐色的脫鎂葉綠素，因此「加酸」會使綠色蔬菜變黃褐，無法保持鮮綠。"},{"id":39,"ans":1,"stem":"在水中加入何種調味料可以保持綠色蔬菜的翠綠？","options":["鹽","醋","糖","油"],"exp":"川燙綠色蔬菜時在水中加「鹽」，可抑制氧化酶活性並幫助穩定葉綠素，使蔬菜保持翠綠。"},{"id":40,"ans":3,"stem":"將蔬菜打成蔬菜汁飲用時哪一種維生素較容易流失？","options":["維生素A","維生素B","維生素C","類胡蘿蔔素"],"exp":"「維生素 C」屬於水溶性且極易受氧化酶、光線與空氣破壞，蔬菜攪打成汁時細胞破裂接觸氧氣，維生素 C 最容易流失。"},{"id":41,"ans":1,"stem":"芥菜中含有較多的何種色素？","options":["葉綠素","花青素","類胡蘿蔔素","茄紅素"],"exp":"芥菜屬於深綠色葉菜，含有豐富的「葉綠素」。"},{"id":42,"ans":1,"stem":"新鮮蔬菜烹調時火候應","options":["旺火快炒","微火慢炒","旺火慢炒","微火快炒"],"exp":"新鮮蔬菜水分多且富含維生素，採「旺火快炒」可縮短加熱時間，減少營養流失並保持清脆翠綠口感。"},{"id":43,"ans":4,"stem":"下列何者不屬於蔬菜？","options":["豌豆夾","皇帝豆","四季豆","綠豆"],"exp":"「綠豆」在六大類食物與食材分類上屬於乾燥的「全穀雜糧類」（澱粉豆類）；豌豆莢、皇帝豆與四季豆則屬蔬菜類。"},{"id":44,"ans":1,"stem":"一般生鮮蔬菜之前處理宜採用","options":["先洗後切","先切後洗","先泡後洗","洗、切、泡、醃無一定的順序"],"exp":"生鮮蔬菜應採「先洗後切」原則，避免切開後水溶性維生素（如維生素 C、B 群）於清洗時大量流失，並防表面農藥滲入切面。"},{"id":45,"ans":1,"stem":"下列何者屬於辛香料？","options":["蔥、薑、蒜","醬油、八角","鹽、味精","蔥、胡椒"],"exp":"「蔥、薑、蒜」皆屬天然植物性辛香料，能去腥提香；醬油、鹽、味精屬於調味料。"},{"id":46,"ans":2,"stem":"食物安全的供應溫度是指","options":["5~60℃","60℃以上、7℃以下","100℃以上、40℃以下","40~100℃"],"exp":"食品衛生安全中 7℃～60℃ 為細菌快速繁殖的「危險溫度帶」，故安全供應溫度應保持在「60℃ 以上（熱藏）或 7℃ 以下（冷藏）」。"},{"id":47,"ans":4,"stem":"下列有關食物的儲藏何者為錯誤","options":["新鮮屋鮮奶存放在5℃以下的冷藏室","冰淇淋儲放在-18℃以下的冷凍庫","利樂包(保久乳)妝乳品可存放在乾貨庫房中","開罐後的奶粉為防變質宜整罐儲放在冰箱中"],"exp":"開罐後的「奶粉」若放入冰箱冷藏，進出溫差容易產生冷凝水氣導致結塊受潮變質，應密封存放在陰涼乾燥的室溫處即可。"},{"id":48,"ans":4,"stem":"食物烹調的原則宜為","options":["調味料愈多愈好","味精用量為食物重量的百分之五","運用簡便的高湯塊","原味烹調"],"exp":"現代健康飲食與烹調原則提倡「原味烹調」，減少過度添加味精、高湯塊與重鹹調味料，以呈現食材天然鮮味。"},{"id":49,"ans":1,"stem":"涼拌小黃瓜是屬於","options":["生拌","熟拌","熱拌","溫拌"],"exp":"涼拌小黃瓜不經加熱烹煮，直接以鹽抓醃去澀後拌入調味料食用，屬於「生拌」。"},{"id":50,"ans":2,"stem":"涼拌韭菜是屬於","options":["生拌","熟拌","熱拌","生熟混拌"],"exp":"韭菜須先經滾水川燙熟成再冷卻調味拌勻，因此涼拌韭菜屬於「熟拌」。"},{"id":51,"ans":3,"stem":"將生的食材或經過處理、熟製後的食材，與調味料拌勻，即可食用的菜餚，此烹調技法稱為","options":["煮","川","拌","炒"],"exp":"將生食或已熟製處理好的食材直接加入調味料混合均勻即可食用的冷菜技法，稱為「拌」（涼拌）。"},{"id":52,"ans":2,"stem":"利用水蒸氣的溫度，使食材熟透的一種烹調技巧稱為","options":["煮","蒸","拌","炒"],"exp":"利用水沸騰產生的水蒸氣高溫使食材熟透的濕熱烹調法，稱為「蒸」。"},{"id":53,"ans":4,"stem":"為使食材具有特殊香味的烹調法，以小火慢煮的方式，稱為","options":["煮","川","炒","滷"],"exp":"將食材放入加有醬油、香料與藥材的滷汁中以小火慢煮入味並賦予特殊香氣的烹調法，稱為「滷」。"},{"id":54,"ans":2,"stem":"三色蛋所使用的三種蛋是","options":["鴨蛋、滷蛋、鹹蛋","雞蛋、皮蛋、鹹蛋","雞蛋、皮蛋、滷蛋","鴨蛋、雞蛋、鹹蛋"],"exp":"中式名菜「三色蛋」是由生「雞蛋」、熟「皮蛋」與熟「鹹蛋」三種蛋蒸製而成，呈現白、黃、黑三層色澤。"},{"id":55,"ans":2,"stem":"以發酵方法製作泡菜，其酸味是來自於醃漬時的","options":["碳酸菌","乳酸菌","酵母菌","酒釀"],"exp":"發酵泡菜的天然酸味主要來自醃漬過程中「乳酸菌」分解蔬菜醣類所產生的乳酸。"},{"id":56,"ans":2,"stem":"添加相同比例量的水於糯米中，烹煮後的圓糯米比尖糯米之質地","options":["較硬","較軟","較鬆散","相同"],"exp":"圓糯米支鏈澱粉比例與吸水膨脹性高，在相同水量烹煮下，質地比長糯米（尖糯米）更「軟」且黏性較強。"},{"id":57,"ans":1,"stem":"含有筋性的澱粉類","options":["麵粉","玉米粉","太白粉","甘藷粉"],"exp":"「麵粉」含有麥穀蛋白與麥醇溶蛋白，加水揉製後會形成具有彈性的「麵筋（筋性）」；玉米粉、太白粉與甘藷粉皆不含筋性。"},{"id":58,"ans":2,"stem":"下列何種澱粉以手捻之有滑感？","options":["麵粉","太白粉","泡達粉","在來米粉"],"exp":"「太白粉」顆粒細緻均勻，以手指搓捻時會有明顯的滑溜感與沙沙聲響。"},{"id":59,"ans":3,"stem":"花生與下列何種食物性質差異最大？","options":["核桃","腰果","綠豆","杏仁"],"exp":"花生、核桃、腰果與杏仁皆屬富含油脂的「堅果種子類」；「綠豆」則屬高澱粉、低油脂的雜糧豆類，性質差異最大。"},{"id":60,"ans":2,"stem":"製作包子之麵粉宜選用","options":["低筋麵粉","中筋麵粉","高筋麵粉","澄粉"],"exp":"製作中式包子、饅頭需要適度筋性以支撐發酵氣體且口感鬆軟，最適合選用「中筋麵粉」。"},{"id":61,"ans":1,"stem":"麵糰添加下列何種調味料可促進其延展性？","options":["鹽","胡椒粉","糖","醋"],"exp":"麵糰中加入適量「鹽」能強化麵筋網狀結構並提升麵糰的「延展性」與彈性。"},{"id":62,"ans":4,"stem":"黏性最大的米為","options":["蓬萊米","在來米","胚芽米","糯米"],"exp":"「糯米」的澱粉幾乎全為支鏈澱粉，烹煮後黏性最大。"},{"id":63,"ans":3,"stem":"製作油飯時，為使其口感較佳，較常選用","options":["蓬萊米","在來米","長糯米","圓糯米"],"exp":"「長糯米」烹煮後米粒較分明有嚼勁、不易軟爛，最適合製作油飯與南部／北部粽。"},{"id":64,"ans":4,"stem":"銀芽是指","options":["綠豆芽","黃豆芽","苜蓿芽","去掉頭尾的綠豆芽"],"exp":"中餐稱「銀芽」是指將「綠豆芽」去掉頭（豆瓣）與尾（鬚根）後僅留潔白脆嫩的芽莖部分。"},{"id":65,"ans":3,"stem":"下列何者為較新鮮的蛋？","options":["蛋殼光滑者","氣室大的蛋","濃厚蛋白量較多者","蛋白彎曲度小的"],"exp":"新鮮雞蛋打在盤中時，蛋黃高聳圓潤、蛋白分層明顯且「濃厚蛋白量較多」；不新鮮的蛋則蛋殼較光滑、氣室變大且蛋白稀薄散開。"},{"id":66,"ans":2,"stem":"製作蒸蛋時，添加何種調味料將有助於增加其硬度？","options":["蔗糖","鹽","醋","酒"],"exp":"製作蒸蛋時加入適量「鹽」，其電解質離子可促進蛋液蛋白質加熱變性凝固，有助於增加蒸蛋的「硬度」與成型性。"},{"id":67,"ans":2,"stem":"下列哪一種為天然膨大劑？","options":["發粉","酵母","小蘇打","阿摩尼亞"],"exp":"「酵母」屬於天然微生物，透過發酵產生二氧化碳使麵糰膨脹，是「天然膨大劑」；發粉、小蘇打與阿摩尼亞皆屬化學膨大劑。"},{"id":68,"ans":4,"stem":"如貯藏不當易產生黃麴毒素的食品是","options":["蛋","肉","魚","花生"],"exp":"「花生」、玉米等堅果穀物若貯藏於高溫潮濕環境，極易孳生黃麴黴菌並產生具強烈致癌性的「黃麴毒素」。"},{"id":69,"ans":3,"stem":"因存放日久而發芽以致產生茄靈毒素，不能食用之食物是","options":["洋蔥","胡蘿蔔","馬鈴薯","毛豆"],"exp":"「馬鈴薯」存放過久發芽或表皮變綠時，會產生大量有毒生物鹼「茄靈毒素（龍葵鹼）」，加熱亦難破壞，切勿食用。"},{"id":70,"ans":2,"stem":"下列食品何者含澱粉質較多？","options":["荸薺","馬鈴薯","蓮藕","豆薯（刈薯）"],"exp":"「馬鈴薯」屬於典型高澱粉塊莖類食物（全穀雜糧類），澱粉含量高於荸薺、蓮藕與豆薯。"},{"id":71,"ans":3,"stem":"菜名中含有「雙冬」二字，常見的是哪二項材料？","options":["冬瓜、冬筍","冬菇、冬菜","冬菇、冬筍","冬菇、冬瓜"],"exp":"中餐菜名中的「雙冬」（如雙冬炒雞片）通常指冬季盛產的「冬菇」與「冬筍」兩種食材。"},{"id":72,"ans":2,"stem":"買雞蛋時宜選購","options":["蛋殼光潔平滑者","蛋殼乾淨且粗糙者","蛋殼無破損即可","蛋殼有特殊顏色者"],"exp":"新鮮雞蛋蛋殼表面具天然保護膜，摸起來應「乾淨且粗糙」；過於光潔平滑多為存放較久或經清洗失去保護膜。"},{"id":73,"ans":1,"stem":"選購皮蛋時宜選","options":["蛋殼表面與生蛋一樣，無黑褐色斑點者","蛋殼有許多粗糙斑點者","蛋殼光滑即好，有無斑點皆不重要","價格便宜者"],"exp":"選購皮蛋時應挑「蛋殼表面完整、與生蛋相近且無黑褐色斑點」者，避免選到鉛含量過高或滲漏變質的皮蛋。"},{"id":74,"ans":2,"stem":"豆腐是以（　）為原料製作而成的。","options":["花豆","黃豆","綠豆","紅豆"],"exp":"傳統豆腐是以「黃豆」浸泡磨漿、煮沸後加入凝固劑（石膏或鹽滷）壓製而成。"},{"id":75,"ans":3,"stem":"經烹煮後顏色較易保持綠色的蔬菜為","options":["小白菜","空心菜","芥蘭菜","青江菜"],"exp":"「芥蘭菜」葉片厚實且葉綠素較穩定，烹煮後較能保持鮮豔翠綠色澤，不易如空心菜般迅速氧化發黑。"},{"id":76,"ans":3,"stem":"鹹蛋一般是以（　）醃漬而成。","options":["火雞蛋","鵝蛋","鴨蛋","鴕鳥蛋"],"exp":"鹹蛋一般以「鴨蛋」醃漬而成，因鴨蛋蛋黃較大且油脂豐富，醃製後容易起沙出油，風味最佳。"},{"id":77,"ans":1,"stem":"採購蔬果應考慮先之要項為","options":["生產季節與市場價格","形狀與顏色","冷凍品與冷藏品","重量與品名"],"exp":"採購蔬果首重當季盛產與成本效益，故應優先考量「生產季節與市場價格」（當令蔬果最鮮美且實惠）。"},{"id":78,"ans":3,"stem":"空心菜是夏季盛產的蔬菜屬於","options":["根莖類","花果類","葉菜類","莖球類"],"exp":"空心菜（蕹菜）為夏季盛產、以食用嫩莖葉為主的「葉菜類」蔬菜。"},{"id":79,"ans":4,"stem":"菜名中有「發財」二字的菜，其所用材料通常會有","options":["香菇","金針","蝦米","髮菜"],"exp":"年菜或宴席菜名中常見「發財」（如髮菜羹），即取諧音使用黑色的藻類乾貨「髮菜」作為材料。"},{"id":80,"ans":1,"stem":"封罐良好的罐頭食品可以保存約","options":["3年","5年","7年","9年"],"exp":"一般封罐良好、經商業滅菌的金屬罐頭食品在常溫陰涼處約可保存「3 年」左右。"},{"id":81,"ans":2,"stem":"乾燥金針容易有（　）殘留過量的問題，所以挑選金針時，以有優良金針標誌者為佳。","options":["一氧化硫","二氧化硫","氯化鈉","氫氧化鈉"],"exp":"乾燥金針在加工漂白與防褐變過程中，最常見「二氧化硫」殘留過量問題，故應選購具優良金針安全標誌之產品。"},{"id":82,"ans":3,"stem":"魚類的脂肪分佈在（　）為多。","options":["皮下","魚背","腹部","魚肉"],"exp":"魚類的脂肪多集中分佈於「腹部」（魚肚，如虱目魚肚、鮪魚肚最肥美）。"},{"id":83,"ans":1,"stem":"儲藏冷凍肉類的溫度應控制在（　）以下。","options":["-18℃","-5℃","0℃","5℃"],"exp":"依食品良好衛生規範準則，冷凍肉類與冷凍食品的貯藏溫度應控制在「-18℃ 以下」，以抑制微生物生長與品質劣化。"},{"id":84,"ans":1,"stem":"避免購買具有土味的淡水魚，其分辨方法可由（　）所散發的味道得知。","options":["魚鰓的黏膜細胞","魚身","魚鰭","魚尾"],"exp":"淡水魚若帶有土臭味，常累積於魚鰓處，選購時可聞「魚鰓的黏膜細胞」所散發的氣味來辨別。"},{"id":85,"ans":3,"stem":"螃蟹最肥美之季節為（　）季。","options":["春","夏","秋","冬"],"exp":"俗諺「秋風起，蟹腳癢」，「秋季」是螃蟹膏黃飽滿、肉質最肥美的季節。"},{"id":86,"ans":3,"stem":"「紅燒下巴」的下巴是指","options":["豬頭","舌頭","魚頭","猴頭菇"],"exp":"中餐名菜「紅燒下巴」所稱的「下巴」是指大型淡水魚（如草魚、鰱魚）的「魚頭」與下顎部位。"},{"id":87,"ans":4,"stem":"一般作為「紅燒划水」的材料，是使用草魚的","options":["頭部","背部","腹部","尾部"],"exp":"江浙名菜「紅燒划水」是以草魚或青魚運動量最大的「尾部」（形似划水之槳）烹製而成，肉質細嫩滑口。"},{"id":88,"ans":1,"stem":"正常的新鮮肉類色澤為","options":["鮮紅色","暗紅色","灰紅色","褐色"],"exp":"新鮮肉類的肌紅蛋白與氧氣結合形成氧合肌紅蛋白，因此正常色澤呈現光澤飽滿的「鮮紅色」。"},{"id":89,"ans":1,"stem":"雞肉中最嫩的部分是","options":["雞柳","雞腿肉","雞胸肉","雞翅膀"],"exp":"「雞柳」（雞里肌，位於雞胸內側的長條嫩肉）脂肪少、纖維極細緻，是整隻雞肉中最嫩的部位。"},{"id":90,"ans":3,"stem":"炸豬排時宜使用豬的","options":["後腿肉","前腿肉","里肌肉","五花肉"],"exp":"豬的「里肌肉」（大里肌或小里肌）肉質細嫩、少筋且形狀完整，最適合用來製作炸豬排。"},{"id":91,"ans":3,"stem":"烹調豬肉一定要熟透，其主要原因是為了防止何種物質危害健康？","options":["血水","硬筋","寄生蟲","抗生素"],"exp":"豬肉可能含有旋毛蟲或絛蟲等「寄生蟲」，因此烹調時務必徹底加熱熟透以確保食用安全。"},{"id":92,"ans":3,"stem":"一般深色的肉比淺色的肉所含（　）為多。","options":["礦物質","蛋白質","鐵質","磷質"],"exp":"深色紅肉（如牛肉、豬肉）含有較豐富的肌紅蛋白，因此所含的「鐵質」遠多於淺色白肉（如雞胸肉、魚肉）。"},{"id":93,"ans":2,"stem":"為使製作的獅子頭（肉丸）質脆味鮮，最適宜添加下列何物來改變肉的質地？","options":["豆腐","荸薺","蓮藕","牛蒡"],"exp":"製作獅子頭（大肉丸）時加入切碎的「荸薺」，能帶來爽脆多汁的口感並減少油膩感，使肉丸質脆味鮮。"},{"id":94,"ans":1,"stem":"肉牛屠體中，肉質較硬，適合長時間燉煮的部位為","options":["腱子肉","肋條","腓力","沙朗"],"exp":"牛「腱子肉」位於小腿部位，富含筋膜與結締組織、肉質較硬，最適合長時間滷煮或燉煮使膠質軟化。"},{"id":95,"ans":2,"stem":"下列魚類何者屬於海水魚？","options":["草魚","鯧魚","鯽魚","鰱魚"],"exp":"「鯧魚」屬於海水魚；草魚、鯽魚與鰱魚皆為淡水魚。"},{"id":96,"ans":1,"stem":"深色醬油較適用於何種烹調法","options":["紅燒","炒","蒸","煎"],"exp":"深色醬油（老抽）色澤濃郁、著色力強，最適用於需要上色入味的「紅燒」或滷製烹調法。"},{"id":97,"ans":2,"stem":"皮脂分泌過少的皮膚是","options":["油性皮膚","乾性皮膚","中性皮膚","混合性皮膚"],"exp":"「乾性皮膚」因皮脂腺分泌過少、角質層含水量不足，容易出現乾燥、緊繃與細紋現象。"},{"id":98,"ans":3,"stem":"皮膚所須之營養素由（　）供應。","options":["神經","肌肉","血液","脂肪"],"exp":"真皮層密布微血管網，皮膚細胞生長與新陳代謝所需的氧氣與營養素主要皆由「血液」供應。"},{"id":99,"ans":1,"stem":"皮膚有體溫調節的作用，受熱時血管會","options":["擴張","收縮","散發","分泌"],"exp":"當人體受熱或體溫升高時，皮膚真皮層的微血管會「擴張」以增加血流量，加速體熱向外界散發。"},{"id":100,"ans":2,"stem":"患者抱怨頭痛，暈眩皮膚乾而紅，體溫高達攝氏41度者為","options":["暈倒","中暑","中毒","癲癇"],"exp":"「中暑」典型症狀為高體溫（可達 40～41℃ 以上）、皮膚乾熱發紅（排汗失調）、劇烈頭痛、暈眩甚至意識不清，須立即降溫送醫。"},{"id":101,"ans":2,"stem":"何者不是修眉的用具？","options":["安全刀片","尖頭的剪刀","圓頭的剪刀","眉鋏（鑷子）"],"exp":"修眉安全用具包含安全修眉刀片、圓頭小剪刀與眉夾（鑷子）；「尖頭的剪刀」容易刺傷眼周皮膚，不適合作為修眉用具。"},{"id":102,"ans":3,"stem":"狐臭是下列哪種腺體的分泌物在細菌的分解下所產生的異臭？","options":["皮脂腺","小汗腺","頂漿腺","淋巴腺"],"exp":"狐臭是因為分布於腋下的大汗腺，即「頂漿腺」分泌富含蛋白質與脂質的乳狀液，經皮膚表面細菌分解後產生的特殊異味。"},{"id":103,"ans":2,"stem":"圓型臉的眉型應畫成（　）為宜。","options":["直線眉","角度眉","短眉","下垂眉"],"exp":"圓型臉輪廓較柔和圓潤，適合畫帶點眉峰轉折的「角度眉」（高挑眉）來拉長並修飾臉型立體感。"},{"id":104,"ans":1,"stem":"柔軟性化妝水的功能為","options":["清潔毛孔","收斂毛孔","殺菌作用","防止過敏"],"exp":"「柔軟性化妝水」主要功能為再次清潔毛孔殘留污垢、軟化角質層並補充肌膚水分。"},{"id":105,"ans":3,"stem":"適合初次化妝者使用的粉底是","options":["粉條","水粉餅","粉底液","蓋斑膏"],"exp":"「粉底液」延展性佳、質地輕薄好推勻且不易厚重結塊，最適合初次化妝者使用。"},{"id":106,"ans":4,"stem":"適用於日間的保養品，應備有","options":["滋養的作用","補充油質的作用","防止乾燥的作用","防止紫外線的作用"],"exp":"日間外出暴露於陽光下，紫外線是造成皮膚老化與曬黑的主因，因此日間保養品應具備「防止紫外線（防曬）」的作用。"},{"id":107,"ans":2,"stem":"無刺激性、具安撫鎮靜作用的保養品較適用於（　）皮膚。","options":["乾性","敏感性","中性","油性"],"exp":"「敏感性皮膚」屏障較脆弱、易受外界刺激泛紅發癢，應選用無香料、無刺激性且具安撫鎮靜效果的保養品。"},{"id":108,"ans":3,"stem":"蒸臉噴霧有殺菌、消炎作用，是因噴霧中含有","options":["雙氧","過氧","臭氧","酸氧"],"exp":"美容蒸臉機的臭氧噴霧燈管可產生「臭氧（O₃）」，具有殺菌、消炎與促進血液循環的輔助作用。"},{"id":109,"ans":4,"stem":"冬季化妝，粉底選擇首應注意那些特性","options":["耐水","耐汗","防曬","滋潤成分高"],"exp":"冬季氣候寒冷乾燥，皮膚易缺水脫皮，選擇粉底時首重「滋潤成分高」、保濕服貼的特性。"},{"id":110,"ans":4,"stem":"表皮層中最新的細胞是產生在","options":["角質層","顆粒層","有棘層","基底層"],"exp":"表皮由內而外分為基底層、有棘層、顆粒層、透明層、角質層；最底層的「基底層」具分裂增殖能力，是不斷產生新細胞的來源。"},{"id":111,"ans":1,"stem":"皮膚能將外界刺激傳遞到大腦，是因皮膚有","options":["神經","血管","肌肉","脂肪"],"exp":"皮膚內分布著豐富的感覺「神經」末梢，能接收冷、熱、痛、壓、觸等外界刺激並傳遞至大腦。"},{"id":112,"ans":4,"stem":"純色是指色彩裡沒有（　）的成份。","options":["青色","紅色","綠色","白或黑色"],"exp":"色彩學中，「純色」是指彩度最高、完全沒有混入「白或黑色」（無彩色）成分的色彩。"},{"id":113,"ans":4,"stem":"能平衡皮膚酸鹼值、補充角質水分的是","options":["乳液","面霜","面膜","化妝水"],"exp":"潔膚後使用「化妝水」可迅速平衡皮膚弱酸性 pH 值，並即時補充角質層水分、幫助後續保養吸收。"},{"id":114,"ans":2,"stem":"油性皮膚欲改善臉部出油狀態宜加強","options":["柔軟化妝水","收斂化妝水","滋養化妝水","美白化妝水"],"exp":"油性皮膚皮脂分泌旺盛、毛孔較粗大，宜加強使用具控油與收斂效果的「收斂化妝水」。"},{"id":115,"ans":4,"stem":"化妝品含有SPF物質，具備","options":["收斂作用","營養作用","美白作用","防曬作用"],"exp":"「SPF」（Sun Protection Factor）為防曬係數，代表產品對紫外線 UVB 的防護能力，具「防曬作用」。"},{"id":116,"ans":3,"stem":"皮膚最薄的部位是","options":["手掌","腳底","眼瞼","額頭"],"exp":"人體全身皮膚以「眼瞼」（眼皮）最薄（約 0.5mm 以下），最厚處為手掌與腳底。"},{"id":117,"ans":2,"stem":"護理青春痘時，應著重","options":["按摩","清潔、消炎","擠壓","去角質"],"exp":"護理青春痘（面皰）時應著重溫和「清潔與消炎」，切忌用力擠壓、頻繁按摩或過度去角質以免發炎擴散或留疤。"},{"id":118,"ans":2,"stem":"不適合全臉使用的是","options":["粉條","蓋斑膏","粉膏","蜜粉"],"exp":"「蓋斑膏」（遮瑕膏）質地較厚重、遮蓋力強，僅適合局部點塗於斑點、黑眼圈或痘疤處，不適合全臉大面積使用。"},{"id":119,"ans":3,"stem":"標準臉寬是","options":["沒有一定標準","大約15cm左右","自身5個眼睛的寬度","5個嘴的寬度"],"exp":"傳統美學與美容比例「三庭五眼」中，標準臉寬為「自身 5 個眼睛的寬度」。"},{"id":120,"ans":2,"stem":"化妝水類的保養品，其使用方法是以（　）沾取使用。","options":["海綿","化妝棉","粉撲","面紙"],"exp":"化妝水類液態保養品通常倒在「化妝棉」上輕拍或順肌膚紋理擦拭，能均勻補水並達二次清潔效果。"},{"id":121,"ans":3,"stem":"全臉油膩，尤其在鼻子周圍及臉部中央部位更多油分，容易脫妝、毛孔易堵塞、易變黑的是屬於？","options":["混合性肌膚","中性肌膚","油性肌膚","面皰肌膚"],"exp":"「油性肌膚」全臉皮脂分泌旺盛，特別在鼻子與 T 字中央區域易出油脫妝、毛孔粗大堵塞及形成黑頭粉刺。"},{"id":122,"ans":1,"stem":"按摩霜最主要功能為","options":["協助按摩時，手部的滑動順暢","去除角質細胞","預防小皺紋提早出現","平衡酸鹼度"],"exp":"「按摩霜」質地滋潤滑順，最主要功能在於減少手部與皮膚間的摩擦拉扯，協助按摩時「手部的滑動順暢」。"},{"id":123,"ans":4,"stem":"人的皮膚可藉由陽光合成哪一個維生素？","options":["維生素A","維生素B","維生素C","維生素D"],"exp":"人體皮膚中的 7-去氫膽固醇經陽光中的紫外線（UVB）照射後，可自行合成「維生素 D」，有助鈣質吸收。"},{"id":124,"ans":1,"stem":"角質層為死細胞，含有多少水分是最理想？","options":["10~20%","20~25%","25~30%","30~40%"],"exp":"表皮最外層的角質層由扁平角化死細胞組成，正常最理想的含水量約維持在「10～20%」（低於 10% 肌膚即會顯得乾燥粗糙）。"},{"id":125,"ans":4,"stem":"在皮膚構造下而含有大量的脂肪細胞，可當能量來消耗並保護皮膚是哪一層？","options":["基底層","顆粒層","表皮層","皮下組織"],"exp":"位於真皮層下方的「皮下組織」含有大量脂肪細胞，兼具儲存能量、保溫隔熱與緩衝外力保護皮膚及內臟的功能。"},{"id":126,"ans":1,"stem":"表皮中唯一可以分裂複製的細胞是哪一層？","options":["基底層","透明層","有棘層","角質層"],"exp":"表皮各層中，僅有最底部的「基底層」含有活性的基底細胞，能持續進行有絲分裂複製新細胞向上推移。"},{"id":127,"ans":2,"stem":"正確洗手可有效預防何種疾病之傳染？","options":["登革熱","腸病毒","肺結核","破傷風"],"exp":"「腸病毒」主要透過糞口、接觸受污染物品或飛沫傳播，徹底落實正確洗手是預防腸病毒傳染最有效的方法。"},{"id":128,"ans":3,"stem":"按摩時應該使用","options":["清潔霜","隔離霜","按摩霜","潔膚乳"],"exp":"進行臉部或身體按摩時應使用具潤滑度的「按摩霜」（或按摩油），以保護皮膚避免拉扯產生細紋。"},{"id":129,"ans":2,"stem":"美容從業人員工作前，應以（　）先清潔雙手。","options":["自來水","肥皂水","碘酒","蒸餾水"],"exp":"美容從業人員接觸顧客皮膚前，應以「肥皂水」（肥皂搭配流動清水）徹底清潔雙手，維護衛生安全。"},{"id":130,"ans":3,"stem":"卸妝時，應由下列哪個部位先行卸妝？","options":["雙頰","額頭","眼、唇","下顎"],"exp":"眼部與唇部彩妝多含防水油脂與高濃度色素，且眼唇肌膚細嫩，卸妝時應先使用專用卸妝液由「眼、唇」先行卸除，避免色彩擴散污染全臉。"},{"id":131,"ans":4,"stem":"按摩時常用的手指是","options":["中指、小指","食指、中指","小指、無名指、指腹","中指、無名指"],"exp":"臉部按摩施力須輕柔均勻，最常使用力道較柔和且靈活的「中指與無名指」指腹進行操作。"},{"id":132,"ans":2,"stem":"按摩力量宜輕柔的是","options":["額頭","眼睛","太陽穴","臉頰"],"exp":"「眼睛」周圍皮膚是臉部最薄、最脆弱的區域，按摩時力量務必特別輕柔，以免拉扯產生皺紋。"},{"id":133,"ans":3,"stem":"為加強眼部立體感，可在眉骨處抹上何種眼影？","options":["暗色","灰色","明亮色","褐色"],"exp":"色彩視覺具明色膨脹前進、暗色收縮後退效果，在眉骨高處抹上「明亮色」眼影可打亮立體輪廓。"},{"id":134,"ans":2,"stem":"塗抹粉底的化妝用具是","options":["粉撲","海綿","面紙","化妝棉"],"exp":"塗抹粉底液或粉膏時，使用美容「海綿」推勻按壓能使底妝更服貼自然且吸除多餘油脂；粉撲多用於蜜粉或粉餅。"},{"id":135,"ans":1,"stem":"藉著水份分泌及蒸發來散發身體熱量的構造是","options":["小汗腺","皮脂腺","大汗腺","胸腺"],"exp":"人體分布於全身皮膚的「小汗腺」負責分泌以水分為主的汗液，藉著水分蒸發帶走體熱以調節體溫。"},{"id":136,"ans":1,"stem":"下列有關化妝品的使用與保存，何者錯誤？","options":["為了避免污染，通常以手指直接取用","化妝品的保存宜避免日光直射","變質的化妝品，應馬上丟棄，不要繼續使用","使用化妝品，若引起皮膚炎或其他症狀，宜速求診於皮膚科醫師"],"exp":"為避免手部細菌污染整罐化妝品，取用霜類或膏狀產品時應使用乾淨的「挖勺（刮棒）」，絕不可直接以手指挖取。"},{"id":137,"ans":3,"stem":"知性化妝的唇膏宜選用","options":["粉紅色","橘紅色","褐色系","玫瑰色"],"exp":"知性成熟風格的妝容講求沉穩典雅與俐落感，唇膏色系宜選用端莊大方的「褐色系」（裸褐、豆沙棕等）。"},{"id":138,"ans":2,"stem":"毛髮突出於皮膚表面的部份稱為","options":["毛囊","毛幹","毛根","毛球"],"exp":"毛髮構造中，露出於皮膚表面可見的部分稱為「毛幹」，埋藏於皮膚毛囊內的部分則稱為毛根。"},{"id":139,"ans":3,"stem":"人體熱量有80％靠（　）來發散，以調節體溫。","options":["肺","鼻子","皮膚","唇"],"exp":"人體產生的熱量約有「80%」是透過「皮膚」的輻射、傳導、對流與排汗蒸發來散發，以維持恆定體溫。"},{"id":140,"ans":2,"stem":"粉膏擦勻後，為固定化妝宜再使用","options":["腮紅按勻","蜜粉按勻","粉條按勻","粉霜按勻"],"exp":"擦勻粉膏或粉底液後，為吸除多餘油脂並防止脫妝，應再以「蜜粉」輕輕按壓均勻定妝。"},{"id":141,"ans":1,"stem":"下列何處皮脂腺較發達？","options":["鼻子","手掌","腳底","臉頰"],"exp":"人體皮脂腺分布以臉部 T 字部位（特別是「鼻子」與額頭）最為發達，手掌與腳底則完全沒有皮脂腺。"},{"id":142,"ans":3,"stem":"短眉型給人有","options":["溫柔感","成熟感","年輕感","嫵媚感"],"exp":"「短眉型」線條俐落精巧，在視覺上容易給人活潑、俏麗與「年輕感」。"},{"id":143,"ans":1,"stem":"身體沒有皮脂腺的部位是","options":["手掌","背部","臉部","腰部"],"exp":"人體全身皮膚僅有「手掌」與「腳底」沒有皮脂腺分布（亦無毛囊）。"},{"id":144,"ans":2,"stem":"健康皮膚的pH值約為","options":["7","5~6","3~4","9~10"],"exp":"健康皮膚表面由皮脂與汗液形成天然皮脂膜，呈弱酸性，pH 值約在「5～6」（常見約 4.5～6.0）之間。"},{"id":145,"ans":3,"stem":"「T」字部位是指額頭，鼻子及","options":["臉頰","太陽穴","下巴","眼眶"],"exp":"臉部皮脂分泌較旺盛的「T」字部位係指「額頭、鼻子及下巴」所連成的 T 字區域。"},{"id":146,"ans":1,"stem":"金黃色系的化妝，不包含","options":["白色","黃色","棕色","金色"],"exp":"金黃色系妝容屬於暖色調，以黃色、金色、棕色等相近暖色搭配為主，不包含無彩度的「白色」。"},{"id":147,"ans":2,"stem":"紅色的對比色是","options":["黃色","綠色","藍色","紫色"],"exp":"在色相環中，位於紅色正對面（180°）的互補對比色是「綠色」。"},{"id":148,"ans":1,"stem":"能表現高雅、神秘、女性美的眼影是何種顏色？","options":["紫色","咖啡色","綠色","橘色"],"exp":"「紫色」眼影兼具紅色的華麗與藍色的沉靜，最能表現高雅、神秘與成熟女性美。"},{"id":149,"ans":2,"stem":"指甲美化之色彩應配合（　）的顏色。","options":["鼻影","唇膏","眼線","睫毛"],"exp":"整體彩妝色彩搭配講求上下呼應協調，指甲油的色彩傳統上最宜與「唇膏」色系相互配合。"},{"id":150,"ans":1,"stem":"在粉底的色調中，使用後可使臉頰顯得豐滿的顏色是","options":["明色","暗色","基本色","綠色"],"exp":"色彩學中「明色」具有膨脹與擴張的視覺效果，用於臉頰粉底修飾可使凹陷瘦削的臉頰顯得較為豐滿。"},{"id":151,"ans":1,"stem":"可產生嬌美、溫柔感覺的色彩是","options":["粉紅色","紅色","褐色","綠色"],"exp":"「粉紅色」明度高、彩度柔和，最能營造嬌美、甜美與溫柔的心理感受。"},{"id":152,"ans":2,"stem":"色彩中具警惕作用的是","options":["紅色","黃色","黑色","綠色"],"exp":"「黃色」（如交通警示標誌、黃燈）明度極高、注目性強，在色彩心理與安全標示中具有明顯的「警惕（注意）」作用。"},{"id":153,"ans":3,"stem":"色相環中，深藍色是屬於","options":["暖色","中間色","寒色","無彩色"],"exp":"在色相環中，藍、藍綠、藍紫等色系予人涼爽沉靜感，故「深藍色」屬於「寒色」。"},{"id":154,"ans":3,"stem":"指壓是利用（　）來施壓。","options":["指尖","指壓器","指腹","手掌"],"exp":"指壓按摩是利用手指柔軟且具面積的「指腹」垂直施壓穴道，不可用尖銳的指尖以免刺傷皮膚。"},{"id":155,"ans":1,"stem":"基本唇型的正確描畫，首先應決定哪一個部位？","options":["唇峰","唇角","左上唇","右下唇"],"exp":"描畫基本唇型時，首先應定出上唇中央的「唇峰」位置作為基準，再向兩側唇角連結並勾勒下唇，方能確保左右對稱。"},{"id":156,"ans":4,"stem":"正常頭髮的彈性在乾燥時可以拉長","options":["1/2","1/3","1/4","1/5"],"exp":"健康正常毛髮在乾燥狀態下具有良好彈性，約可拉長原長度的「1/5」（20%）；濕潤時彈性更大，約可拉長 1/3 至 1/2。"},{"id":157,"ans":1,"stem":"左右兩手均需會用的工具是","options":["吹風機","削刀","剪刀","電推剪"],"exp":"美髮吹整時常須依髮流與左右兩側位置交替手勢操作，因此「吹風機」是左右兩手皆須靈活運用的工具。"},{"id":158,"ans":3,"stem":"直吹內彎髮型吹風口很重要，應與髮片呈（　），其效果是使髮片蓬鬆。","options":["60°","80°","90°","10°"],"exp":"直吹內彎髮型時，吹風機出風口應與髮片呈「90°」垂直吹整，能有效支撐髮根並使髮片呈現自然蓬鬆與圓潤弧度。"},{"id":159,"ans":1,"stem":"整髮時塗髮膠的主要功用是","options":["固定持久","保養頭髮","柔軟頭髮","增加光澤"],"exp":"整髮時塗抹「髮膠」（定型液／造型凝膠）的主要功用為固定髮型線條、使造型更加「固定持久」。"},{"id":160,"ans":2,"stem":"編髮時之頭髮狀態（　）才能達到編髮之效果。","options":["乾燥","微溼","捲曲","蓬鬆"],"exp":"編髮時頭髮呈「微溼」狀態最服貼好梳理，不易毛躁滑散，最容易編出整齊緊實的髮辮效果。"},{"id":161,"ans":3,"stem":"可分為正編與反編的是","options":["一股編法","二股編法","三股編法","四股編法"],"exp":"「三股編法」依髮束向上疊壓或向下穿編的手法不同，可區分為「正編」（股線在上）與「反編」（股線在下，立體浮出）。"},{"id":162,"ans":2,"stem":"以下何項的吹風機角度可固定髮型","options":["0°~90°","90°~135°","100°~120°","180°~360°"],"exp":"吹風整髮時，吹風機與梳子（髮片）呈現「90°～135°」角度吹整並配合冷卻，最能有效將髮型吹順並「固定髮型」。"},{"id":163,"ans":2,"stem":"在整髮技巧中最常使用的是（　）技術。","options":["手捲","吹風","髮筒捲法","電鉗"],"exp":"在日常與沙龍整髮技巧中，以「吹風」（吹風機搭配各式梳具）造型最為快速、靈活且最常使用。"},{"id":164,"ans":3,"stem":"使用髮筒時頭髮應保持（　），已使其完成後效果最好。","options":["鬆弛","歪斜","緊直","捲曲"],"exp":"捲上髮筒（髮捲）時，每一片髮束皆應梳順並保持均勻張力拉「緊直」，捲出的波浪與蓬鬆度才會平滑有彈性。"},{"id":165,"ans":3,"stem":"吹髮時，頭髮的蓬鬆度與所持（　）有密切關係。","options":["吹風機大小","梳子好壞","梳子角度","吹風機好壞"],"exp":"吹整頭髮時，髮根提拉與「梳子角度」（例如高角度提拉或貼近頭皮）與頭髮成品的蓬鬆度有最直接密切的關係。"},{"id":166,"ans":1,"stem":"直吹內彎髮型時，分區髮片要挑","options":["水平線","斜線","曲線","弧線"],"exp":"吹整直吹內彎髮型時，為了讓髮片受力均勻且呈現平順飽滿的內彎線條，分區髮片應挑選整齊的「水平線」。"},{"id":167,"ans":2,"stem":"電鉗的溫度應在下列何者上試驗?","options":["髮梢","薄紙","濕布","手指"],"exp":"使用電鉗（電捲棒）前測試溫度高低，應先夾在「薄紙」（如衛生紙或試紙）上觀察是否焦黃，切勿直接用手指或頭髮測試以免燙傷。"},{"id":168,"ans":4,"stem":"剪髮時決定長度的第一片髮束是","options":["分區線","水平線","垂直線","引導線"],"exp":"剪髮時所剪出的第一片基準髮束稱為「引導線」（Guideline），後續各區頭髮皆以此引導線作為長度參考依據。"},{"id":169,"ans":1,"stem":"基本剪髮時分線需與裁剪線（　）裁剪。","options":["平行","垂直","放射","斜角"],"exp":"基本剪髮操作中，劃分髮片的「分線」與剪刀下刀的「裁剪線」必須保持「平行」，才能確保切口整齊精準。"},{"id":170,"ans":2,"stem":"臉型較小者，要讓臉型有向外延伸的效果，捲髮方向宜採","options":["向心式往前捲法","離心式向後捲法","上捲法","下捲法"],"exp":"臉型較小者若要營造視覺向外擴張延伸的效果，捲髮宜採「離心式向後捲法」（向外翻捲），將臉部輪廓開展出來。"},{"id":171,"ans":2,"stem":"髮筒往下的捲法能使頭髮呈現","options":["直髮","內彎或波浪","外翹","無效果"],"exp":"使用髮筒（髮捲）採「往下（向內）」的捲法，拆捲梳理後能使髮尾自然呈現柔美的「內彎或波浪」造型。"},{"id":172,"ans":2,"stem":"一個成功的電鉗轉動動作是以（　）來轉動把手向前或向後。","options":["手臂","手指","手肘","手掌"],"exp":"操作電鉗轉動把手時，精細的旋轉動作應以靈活的「手指」來控制轉動把手向前或向後，而非僵硬地揮動整支手臂。"},{"id":173,"ans":3,"stem":"如電鉗太熱時，在使用前應先將其","options":["加溫","超溫","冷卻","定溫"],"exp":"若測試發現電鉗溫度過高太熱時，使用前必須先將其適當「冷卻」至適合髮質的安全溫度，以免燙焦頭髮。"},{"id":174,"ans":1,"stem":"髮質是細柔或粗糙，所使用電鉗的溫度","options":["不同","相同","不一定","隨自已意思"],"exp":"細軟受損髮質耐熱度較低、粗硬健康髮質需較高溫度塑形，因此不同髮質所使用電鉗的溫度應有所「不同」。"},{"id":175,"ans":2,"stem":"電鉗使用完畢應","options":["置於工作檯方便取用","置於安全地方冷卻","隨意置放","立即收進工具箱"],"exp":"電鉗使用完畢後仍具高溫，應拔除電源並「置於安全耐熱的地方冷卻」，完全降溫後方可收納進工具箱。"},{"id":176,"ans":1,"stem":"電鉗是利用導熱圓棒產生（　），使頭髮的構造在瞬間內改變。","options":["熱","水","煙","火"],"exp":"電鉗是利用導熱金屬圓棒產生的「熱」能，暫時改變毛髮內部的氫鍵排列，使頭髮在瞬間呈現捲曲造型。"},{"id":177,"ans":2,"stem":"使用電鉗整髮時頭髮應是","options":["半溼","乾的","溼的","不一定"],"exp":"使用電鉗（電捲棒）整髮前頭髮必須完全是「乾的」，若頭髮潮濕高溫會使水分瞬間汽化，嚴重燙傷毛鱗片與髮質。"},{"id":178,"ans":3,"stem":"電鉗操作形成的波浪或鬈曲是","options":["永久性","半永久性","暫時性","視情況而定的"],"exp":"電鉗屬於熱塑物理造型，僅暫時改變毛髮的氫鍵，遇水或洗髮後即恢復原狀，因此形成的波浪屬於「暫時性」。"},{"id":179,"ans":2,"stem":"使用電鉗時，電鉗夾髮處離頭皮至少要有","options":["4公分","2.5公分","6公分","1.5公分"],"exp":"為避免高溫燙傷顧客頭皮，使用電鉗夾髮時，電鉗位置距離頭皮至少應保持「2.5 公分」（約 1 英吋）以上並墊梳子隔熱。"},{"id":180,"ans":4,"stem":"理想的洗髮溫度為","options":["23℃~27℃","27℃~32℃","32℃~37℃","38℃~ 42℃"],"exp":"人體體溫約 36.5～37℃，略高於體溫的「38℃～42℃」溫熱水最能有效溶解頭皮油脂又不會燙傷頭皮，是理想的洗髮溫度。"},{"id":181,"ans":1,"stem":"髮捲大小與波浪度關係","options":["髮捲大波浪度大","髮捲大波浪度小","髮捲小波浪度大","沒關係"],"exp":"髮捲直徑大小與波浪弧度成正比：「髮捲大，波浪度大」（捲度較鬆軟自然）；髮捲小則波浪細密緊實。"},{"id":182,"ans":2,"stem":"沖水時應以（　）做Ｎ型摩擦。","options":["指尖","指腹","手心","手刀"],"exp":"洗髮與沖水按摩頭皮時，應以柔軟的「指腹」做 N 型或畫圓摩擦清潔，切勿用指甲尖抓撓以免刮傷頭皮。"},{"id":183,"ans":1,"stem":"含藥洗髮劑標示（　）是違法產品。","options":["使頭髮變黑","清潔頭髮","潤髮","去頭皮屑"],"exp":"含藥洗髮劑可標示清潔、去頭皮屑等核准用途，但洗髮劑不具改變毛囊黑色素功能，標示「使頭髮變黑」屬於誇大不實之違法產品。"},{"id":184,"ans":3,"stem":"編髮最重視","options":["底盤寬度","取髮角度","底盤的寬度與取髮角度","頭髮軟硬"],"exp":"編髮（如辮子或盤髮基礎）要整齊美觀且不易鬆散，最重視分區的「底盤寬度」與提拉的「取髮角度」。"},{"id":185,"ans":1,"stem":"為配合編髮的方便須使用何種梳子？","options":["尖尾梳","小關刀","排骨梳","九排梳"],"exp":"「尖尾梳」尾端細長尖銳，最方便精準挑分髮線與分區，是編髮、捲髮與燙髮必備的梳具。"},{"id":186,"ans":2,"stem":"染髮或冷燙的時間最好相隔","options":["一天","一星期","同時","一個月"],"exp":"染髮與冷燙藥劑皆具化學鹼性與氧化還原作用，同時進行極度傷髮且影響顯色與捲度，兩者時間最好至少相隔「一星期」（7 天以上）。"},{"id":187,"ans":4,"stem":"編結時應注意（　）貼緊頭皮，並將每一束梳得光滑平順。","options":["順著髮向","順著髮根","順著髮流","順著頭形"],"exp":"編結髮辮時應「順著頭形」貼緊頭皮弧度編織，並將每一股髮束梳得光滑平順，造型才會服貼不易翹起。"},{"id":188,"ans":1,"stem":"毛髮的成長速度每天約","options":["0.2~0.5mm","0.2mm","0.01m","3mm"],"exp":"健康人體毛髮每天平均生長速度約為「0.2～0.5 mm」（一個月約長 1～1.5 公分）。"},{"id":189,"ans":2,"stem":"毛髮的生命週期在成長期，毛乳頭不斷供給養分時間約幾年？","options":["1~5年","2~6年","4~8年","2~8年"],"exp":"毛髮生命週期分為成長期、退化期與休止期，其中「成長期」毛乳頭持續供給養分，時間約為「2～6 年」。"},{"id":190,"ans":2,"stem":"洗髮時間太短會讓客人覺得馬虎，時間太長又招致客人疲勞厭煩，且傷害髮質，所以洗髮的時間以（　）分鐘為最適宜。","options":["3~5","10~15","25~30","30~40"],"exp":"專業沙龍洗髮包含起泡清潔、按摩與沖水，總時間以「10～15 分鐘」最為適宜，既能洗淨放鬆又不致讓客人疲勞或過度刺激頭皮。"},{"id":191,"ans":2,"stem":"患有嚴重頭皮疾病的顧客（　）為其做美髮服務。","options":["要","拒絕","可以","不一定"],"exp":"若顧客患有嚴重頭皮疾病，進行美髮或化學燙染不僅可能惡化顧客病況，亦可能造成器具交叉感染，故應禮貌「拒絕」服務並建議就醫。"},{"id":192,"ans":3,"stem":"理燙髮從業人員發現顧客患有（　）者應予拒絕服務。","options":["心臟病","精神病","傳染性皮膚病","胃腸病"],"exp":"依營業衛生管理規定，理燙美髮從業人員若發現顧客患有「傳染性皮膚病」（如頭癬、疥瘡等），應予拒絕服務以防傳染擴散。"},{"id":193,"ans":2,"stem":"理燙美髮從業人員應接受定期健康檢查","options":["每半年一次","每年一次","每二年一次","就業時檢查一次就可以"],"exp":"依我國營業衛生相關自治條例規定，理燙美髮從業人員應接受「每年一次」定期健康檢查。"},{"id":194,"ans":2,"stem":"我國的吹風機所採用電壓為","options":["100V","110V","200V","220V"],"exp":"臺灣家用一般電器插座標準電壓為單相「110V」，故我國市售吹風機多採用 110V 電壓。"},{"id":195,"ans":2,"stem":"具有破壞毛髮組織作用的髮品是","options":["洗髮劑","燙髮、染髮劑","營養劑","髮膠"],"exp":"「燙髮劑與染髮劑」內含強鹼、還原劑（如硫代乙醇酸）與雙氧水等化學藥劑，會打開毛鱗片並切斷重組二硫鍵，具破壞毛髮組織的作用。"},{"id":196,"ans":1,"stem":"分髮時可使用","options":["尖尾梳","S型梳","大齒梳","齒形梳"],"exp":"「尖尾梳」具備細長尖尾，專用於剪髮、燙髮或編髮時精準「分髮」與劃分區域。"},{"id":197,"ans":4,"stem":"潮濕的毛髮，使用熱度達攝氏（　）則角蛋白質開始變化。","options":["25度","35 度","45度","55度"],"exp":"毛髮處於潮濕狀態時耐熱度大幅下降，當使用熱度達攝氏「55 度」以上，毛髮中的角蛋白質即開始產生熱變性受損。"},{"id":198,"ans":2,"stem":"有效的吹出線條髮型的梳子是","options":["九排梳","排骨梳","圓梳","小板梳"],"exp":"「排骨梳」齒距寬鬆且背板鏤空透氣，吹風時熱風穿透均勻，最適合有效吹出自然蓬鬆的「線條感」髮型。"},{"id":199,"ans":3,"stem":"任何髮型的剪法都需先設定","options":["中心線","水平線","引導線","側中線"],"exp":"任何髮型在開始裁剪前，都必須先剪出作為全頭長度基準的「引導線」。"},{"id":200,"ans":1,"stem":"若要剪出凹狀瀏海時把頭髮拉往（　）剪。","options":["中間","左側","右側","左右兩側"],"exp":"欲剪出兩側長、中間短的「凹狀瀏海」，應將瀏海頭髮集中拉往「中間」修剪，放回自然垂落時兩側因距離較長便會形成優美的凹弧線。"},{"id":201,"ans":3,"stem":"對受傷部位較大，且肢體粗細不等時，應用（　）來包紮。","options":["托臂法","八字形包紮法","螺旋形包紮法","環狀包紮法"],"exp":"「螺旋形包紮法」（或螺旋反折包紮法）適用於受傷面積較大且肢體粗細不等（如小腿、前臂）的部位，能服貼包覆不易滑脫。"},{"id":202,"ans":1,"stem":"照射紅外線時為什麼要替顧客戴眼罩","options":["防止強烈的光線直接照射","燈的顏色關係","習慣問題","防熱作用"],"exp":"紅外線燈具照射時會發出強烈光線與熱輻射，直接照射眼睛可能傷害視網膜或水晶體，因此必須替顧客戴眼罩以「防止強烈的光線直接照射」。"},{"id":203,"ans":1,"stem":"烹調下列何種蔬菜，容易有變色的現象？","options":["茄子","地瓜","胡蘿蔔","茭白筍"],"exp":"「茄子」表皮與果肉富含花青素及多酚類物質，切開與烹調時最容易受氧化酶與酸鹼影響而產生褐變變色現象。"},{"id":204,"ans":2,"stem":"油的沸騰溫度比水的沸騰溫度？","options":["無法比較","高","低","一樣"],"exp":"一般烹調食用油的沸點／發煙點（約 180～230℃ 以上）遠比水的沸騰溫度（100℃）為「高」。"},{"id":205,"ans":3,"stem":"屬於春季盛產的蔬菜是","options":["麻竹筍","蓮藕","百合","大白菜"],"exp":"本題四選項中，「百合」（鮮百合，春季至初夏採收）歸類於春季盛產蔬菜；麻竹筍為夏季、蓮藕為夏秋季、大白菜為冬季盛產。"},{"id":206,"ans":1,"stem":"選購蛤蜊應選外殼（　）者。","options":["緊閉","微開","張開","粗糙"],"exp":"選購新鮮活蛤蜊時，應挑選外殼「緊閉」（或輕敲即迅速閉合）且重量沉實者；若外殼張開不閉合通常表示已死亡不新鮮。"},{"id":207,"ans":2,"stem":"下列何處沒有毛髮？","options":["皮膚","嘴唇","頭皮","下巴"],"exp":"人體「嘴唇」（紅唇部）、手掌、腳底與指甲等處屬於無毛皮膚，沒有毛囊與毛髮生長。"},{"id":208,"ans":3,"stem":"最理想的皮膚類型是","options":["混合性皮膚","乾性皮膚","中性皮膚","油性皮膚"],"exp":"「中性皮膚」油水平衡適中、毛孔細緻、光滑有彈性且不易敏感或長痘，是最理想的皮膚類型。"},{"id":209,"ans":1,"stem":"下列何者是皮膚老化的現象之一","options":["皮膚乾燥","有光澤","油脂分泌多","有彈性"],"exp":"皮膚老化時皮脂腺與汗腺功能減退、膠原蛋白流失，最常見現象之一為「皮膚乾燥」、失去光澤與彈性及出現皺紋。"},{"id":210,"ans":2,"stem":"皮膚對於冷、熱、碰觸有反應，因為它有","options":["血液","神經","淋巴液","汗腺及皮脂腺"],"exp":"皮膚能敏銳感受外界的冷、熱、痛與碰觸等物理刺激，是因為真皮層分布著各種感覺「神經」末梢。"},{"id":211,"ans":3,"stem":"依化妝品衛生管理條例規定，化妝品包裝必須刊載","options":["商標","規格","成份","售價"],"exp":"依《化粧品衛生管理條例》（現行《化粧品衛生安全管理法》）規定，化粧品外包裝必須依法明確刊載全「成份」、品名、用途、批號與保存期限等項目。"},{"id":212,"ans":2,"stem":"標準的眉毛位置應在","options":["額頭的1/2處","額頭1/3處","額頭1/4處","額頭1/5處"],"exp":"傳統人像與標準臉部「三庭」比例中，眉毛至髮際線（上庭）約占全臉 1/3，眉毛位置即位於「額頭 1/3 處」（臉部上 1/3 交界線）。"},{"id":213,"ans":4,"stem":"乾燥肌膚在飲食建議哪種營養素，以保持皮膚柔軟健康？","options":["維生素C","維生素E","維生素D","維生素B群及維生素E"],"exp":"「維生素 B 群」可促進皮膚新陳代謝並維持黏膜健康，「維生素 E」具抗氧化與滋潤保護細胞膜作用，兩者搭配最有助乾燥肌膚保持柔軟健康。"},{"id":214,"ans":2,"stem":"洗手的效果下列何者最佳？","options":["沖洗","沖洗後，抹肥皂再沖洗","用水盆來洗手","共用水盆洗手"],"exp":"清潔雙手最有效的方式是流動清水「沖洗後，抹肥皂充分搓洗再沖洗乾淨」；使用水盆或共用水盆容易造成污水回沾交叉污染。"},{"id":215,"ans":2,"stem":"乾性肌膚的主要特徵之一是","options":["油分多","水分少","紋路粗","毛孔大"],"exp":"「乾性肌膚」皮脂分泌少且角質層「水分少」，因此常感乾燥緊繃、毛孔細小且容易產生細紋。"},{"id":216,"ans":3,"stem":"皮膚最外面的保護層稱為","options":["真皮","脂肪組織","表皮","皮下組織"],"exp":"人體皮膚由外而內分為表皮、真皮與皮下組織，最外層直接抵禦外界傷害的保護層稱為「表皮」。"},{"id":217,"ans":3,"stem":"皮脂腺的分佈，那個部位最少？","options":["額部","兩頰","四肢","鼻"],"exp":"皮脂腺主要密集分布於頭皮、臉部（額部、鼻部、兩頰）與前胸後背，「四肢」部位皮脂腺分布最少（故冬季小腿與手臂最易乾燥脫屑）。"},{"id":218,"ans":4,"stem":"顧客皮膚保養時，其隨身的貴重首飾最好是","options":["為顧客取下","戴著無妨","戴首飾部位勿去碰它","請顧客自行取下"],"exp":"為顧客進行皮膚保養前，為避免遺失或保管糾紛，隨身貴重首飾最好「請顧客自行取下」並妥善收好。"},{"id":219,"ans":1,"stem":"有抑制神經或肌肉機能亢進之效果是","options":["指壓法","扣打法","顫動法","揉撚法"],"exp":"「指壓法」（持續穩定按壓）具有鎮靜安撫與「抑制神經或肌肉機能亢進」的放鬆效果；扣打法與顫動法則偏向興奮刺激作用。"},{"id":220,"ans":4,"stem":"洗髮前按摩之目的是","options":["提昇洗髮技術","使洗髮享受化","提升服務品質","以上皆是"],"exp":"洗髮前適度頭皮按摩不僅能促進血液循環、鬆動污垢，更能提升洗髮技術、讓洗髮成為舒壓享受並全面提升服務品質，故「以上皆是」。"},{"id":221,"ans":3,"stem":"過度的使用強鹼洗髮精來洗頭髮會使頭髮","options":["更強壯","更潤滑","更乾燥","更柔軟"],"exp":"健康頭髮呈弱酸性（pH 4.5～5.5），過度使用「強鹼」洗髮精會使毛鱗片張開受損、油脂過度洗去，導致頭髮變得「更乾燥」毛躁。"},{"id":222,"ans":4,"stem":"編髮之注意事項為","options":["頭髮梳順，力量均勻","底盤大小厚薄一致","注意取髮角度","以上皆是"],"exp":"編髮時保持頭髮梳順與施力均勻、分區底盤大小厚薄一致、並精準掌握取髮角度，皆為編髮成功的重要注意事項，故「以上皆是」。"},{"id":223,"ans":1,"stem":"洗髮時較不易損害髮質是用","options":["洗髮精","清潔劑","肥皂","沙拉脫"],"exp":"專用「洗髮精」配方溫和且酸鹼值貼近弱酸性頭皮與髮質，最不易損害髮質；肥皂、一般清潔劑與沙拉脫鹼性或去脂力過強，易傷髮質。"},{"id":224,"ans":4,"stem":"髮質柔順容易梳理是","options":["受損髮質","缺乏彈性髮質","乾性髮質","健康髮質"],"exp":"「健康髮質」毛鱗片排列緊密平整、水分與油脂均衡，觸感柔順光澤且容易梳理不打結。"},{"id":225,"ans":4,"stem":"何種腮紅畫法，又稱為娃娃妝畫法？","options":["成熟感","自然感","現代感","可愛感"],"exp":"將腮紅圓潤地打在雙頰笑肌中央，能營造甜美減齡效果，此「可愛感」腮紅畫法又稱為「娃娃妝畫法」。"},{"id":226,"ans":3,"stem":"修飾用粉底何種適合用於遮蓋泛紅的膚色？","options":["黃色","紫色","綠色","粉紅色"],"exp":"依色彩學互補色原理，綠與紅為互補色，使用「綠色」修飾粉底（飾底乳）最能中和並遮蓋泛紅的膚色。"},{"id":227,"ans":1,"stem":"長形臉服裝領口設計宜選擇","options":["圓形領口","V形衣領","長方形領","低胸領"],"exp":"長形臉縱向比例較長，選擇橫向柔和弧度的「圓形領口」（或高領、船型領）可縮短臉部視覺長度；V 領與低胸領則會更顯臉長。"},{"id":228,"ans":2,"stem":"色彩與T.P.O.的配合中，夜晚在日光燈下宜採用何種色系的化妝？","options":["金黃色系","粉紅色系","灰色系","綠色系"],"exp":"夜晚在偏冷白的「日光燈」下，膚色容易顯得蒼白無血色，因此彩妝宜選用溫暖紅潤的「粉紅色系」來增添氣色。"},{"id":229,"ans":2,"stem":"隔離霜劑型的呈現不包括","options":["乳狀","液狀","凝膠狀","霜狀"],"exp":"市售隔離霜常見劑型包含乳狀、凝膠狀與霜狀，依本題庫分類不包含純「液狀」。"},{"id":230,"ans":2,"stem":"選擇假睫毛時最理想的是比自己原睫毛的長度，再加長多少為宜？","options":["0.1公分","0.2公分","0.3公分","0.4公分"],"exp":"選擇自然美觀的假睫毛時，最理想的長度為比自己原本真睫毛再加長約「0.2 公分」（2 mm）為宜，過長則顯得突兀不自然。"},{"id":231,"ans":4,"stem":"拔眉毛時為減輕疼痛，眉夾或鑷子最好靠近下列哪個部位？","options":["眉頭","眉尾","毛梢","毛根"],"exp":"拔除雜毛修眉時，應將眉夾靠近「毛根」處順著毛髮生長方向快速拔除，最能減輕疼痛並避免毛幹斷裂。"},{"id":232,"ans":4,"stem":"夏季化妝宜使用何種粉底具防水及耐汗之功能？","options":["粉霜","粉膏","蜜粉","水粉餅"],"exp":"「水粉餅」（兩用粉餅沾濕使用）質地清爽服貼，具備優異的「防水與耐汗」功能，最適合炎熱易出汗的夏季化妝使用。"},{"id":233,"ans":2,"stem":"香水不宜擦拭的部位為","options":["手肘內側","腋下","耳後","手腕內側"],"exp":"「腋下」汗腺與頂漿腺密集、容易流汗產生異味，擦拭香水與汗液混合反而會產生刺鼻怪味，且易刺激肌膚；香水宜擦於耳後、手腕與手肘內側等脈搏處。"},{"id":234,"ans":3,"stem":"下列化妝品何種香味維持時間最長？","options":["古龍水","花露水","香精","香水"],"exp":"依香精濃度與留香時間由高到低排序為：「香精（Parfum，濃度最高、留香最久）」＞香水（EDP/EDT）＞古龍水（EDC）＞花露水。"},{"id":235,"ans":2,"stem":"標準唇型上下唇的厚度比為","options":["1：1","1：1.2","1：0.2","1：0.5"],"exp":"傳統美容美學標準唇型中，下唇應略比上唇豐滿些微，上下唇的理想厚度比例約為「1：1.2」。"},{"id":236,"ans":4,"stem":"化妝臉部粉底的選擇，宜與身體何部位進行比對，選出之色調接近？","options":["手心","手臂","手背","下顎"],"exp":"選擇臉部粉底色號時，應塗抹於臉頰與頸部交界的「下顎」處進行比對，才能選出與臉部及頸部最自然銜接無色差的色調。"},{"id":237,"ans":2,"stem":"香水化妝品含有何種成分，使用後會危害人體視神經？","options":["凡士林","甲醇","蓖麻油","羊毛脂"],"exp":"「甲醇」（工業酒精）具劇毒，若違法添加於香水或化妝品中經吸入或皮膚吸收，會代謝成甲酸嚴重危害人體「視神經」甚至導致失明。"},{"id":238,"ans":4,"stem":"標準型臉型其眉毛的眉峰位於何處，自眉頭開始的","options":["1/4處","1/2處","1/3處","2/3內側處"],"exp":"標準臉型的眉峰位置應落在自眉頭起算約「2/3 內側處」（即眉頭至眉尾的 2/3 位置），能呈現最自然立體的眉型弧度。"},{"id":239,"ans":3,"stem":"所謂色彩的飽和狀態指的是","options":["色相","色度","彩度","彩相"],"exp":"色彩三屬性中，色彩的純粹度與飽和程度稱為「彩度」（Chroma）；色相指顏色種類，明度指明暗程度。"},{"id":240,"ans":4,"stem":"毛髮的顏色有下列哪幾種顏色，何者正確？","options":["黑、紫、紅、黃","黑、藍、紅、黃","黑、綠、紅、黃","黑、褐、紅、黃"],"exp":"人類天然毛髮因黑色素種類（真黑色素與褐黑素）比例不同，主要呈現「黑、褐、紅、黃」四種基本髮色。"},{"id":241,"ans":2,"stem":"下列何種捲法在整髮中是一種沒有方向性的基礎捲法？","options":["上鬈","直立鬈","下鬈","夾鬈"],"exp":"在整髮捲法中，「直立鬈」（立捲）捲筒垂直於頭皮排列，捲度均勻立體且無特定單一倒向，屬於「沒有方向性」的基礎捲法。"},{"id":242,"ans":3,"stem":"頭癬的病原體下列何者正確？","options":["濾過性病毒","披衣菌","黴菌","桿菌"],"exp":"「頭癬」（白癬）是由皮癬菌等「黴菌」（真菌）感染頭皮與毛髮所引起的傳染性皮膚病。"},{"id":243,"ans":2,"stem":"發生期的毛髮開始長出新生髮約需的時間下列何者正確？","options":["2~4星期","2~5星期","2~4個月","2~5個月"],"exp":"毛髮休止期脫落後進入「發生期」，毛囊重新啟動至長出可見新生髮的時間約需「2～5 星期」。"},{"id":244,"ans":1,"stem":"潤絲精的pH值，下列何者正確？","options":["酸性","強酸性","鹼性","強鹼性"],"exp":"潤絲精（護髮素）呈弱「酸性」，可中和洗髮後的鹼性殘留、幫助張開的毛鱗片閉合，使頭髮柔順易梳理。"},{"id":245,"ans":4,"stem":"下列何種剪法可做打薄，調整髮量，短髮或髮緣線的整理？","options":["扭轉剪法","滑剪法","飛剪法","推剪法"],"exp":"「推剪法」（剪刀搭配梳子斜推裁剪）常用於打薄、調整髮量，以及短髮漸層與髮緣線的精緻整理。"},{"id":246,"ans":3,"stem":"多少的取髮角度，燙後效果呈現平均，自然好梳理？","options":["45°","60°","90°","120°"],"exp":"冷燙上捲時採「90°」（垂直於頭皮）的標準取髮角度，受力最平均，燙後波浪呈現均勻自然且好梳理。"},{"id":247,"ans":3,"stem":"下列何者是由髮尾朝向髮根梳的一種技巧？","options":["髮梳","挑梳","逆梳","尖尾梳"],"exp":"「逆梳」（刮髮）是由「髮尾朝向髮根」反方向梳理的整髮技巧，用來增加髮根支撐力與局部蓬鬆度。"},{"id":248,"ans":3,"stem":"滲透型永久性染劑進入皮質層與原來色素粒子結合是什麼作用？","options":["物理作用","還原作用","氧化作用","合成作用"],"exp":"滲透型永久性染劑（雙劑型）藉由雙氧水（氧化劑）進行「氧化作用」，使滲入皮質層的小分子染料聚合顯色並與原有色素結合。"},{"id":249,"ans":3,"stem":"標準冷燙底盤大都採用（　），適用於任何髮型之冷燙底盤。","options":["弧型","方形","長方形","三角形"],"exp":"標準冷燙分區中，最常見且適用於大多數髮型的通用底盤形狀為「長方形」（矩形底盤）。"},{"id":250,"ans":2,"stem":"推剪是要讓短髮厚度平均，利用拿梳子的角度來控制推剪時斜度為多少度的剪法？","options":["15°","45°","60°","90°"],"exp":"推剪短髮要使厚度均勻銜接，通常利用手持梳子的角度控制推剪斜度約為「45°」。"}];
+    const IMAGE_ASSETS = {};
 
-        function parseCSVData() {
-            // Regex to match: "Answer","Number","Question"
-            // Handles cases where Answer is "4" or "(4)"
-            const regex = /"\(?(\d+)\)?","(\d+)","(.*?)"/g;
-            
-            let match;
-            allQuestions = [];
+    const state = {
+      studentId: "",
+      studentName: "",
+      selectedRanges: new Set(["all"]),
+      selectedCount: 50,
+      quizQuestions: [],
+      userAnswers: {}, // quizIndex -> 1|2|3|4
+      currentIndex: 0,
+      elapsedSeconds: 0,
+      timerHandle: null,
+      submittedAt: "",
+      reviewFilter: "all",
+      rangeLabel: "全選 (1～250 題)",
+      fontXL: false
+    };
 
-            while ((match = regex.exec(RAW_DATA)) !== null) {
-                const answer = parseInt(match[1]);
-                const id = parseInt(match[2]);
-                const fullText = match[3];
-                
-                // Parse options from question text (looking for (1), (2), etc.)
-                // Pattern matches (1) text (2) text ...
-                const optionParts = fullText.split(/\(\d\)/);
-                
-                if(optionParts.length > 1) {
-                    const questionBody = optionParts[0].trim();
-                    const options = optionParts.slice(1).map(opt => opt.trim());
-                    
-                    // Basic validation to ensure we have options
-                    if (options.length === 4) {
-                        allQuestions.push({
-                            id: id,
-                            answer: answer,
-                            question: questionBody,
-                            options: options
-                        });
-                    }
-                }
-            }
-            
-            // Update UI with loaded count
-            const count = allQuestions.length;
-            document.getElementById('max-q-label').innerText = count;
-            document.getElementById('max-q-label-2').innerText = count;
-            document.getElementById('end-range').value = count;
-            
-            // Show status
-            const statusEl = document.getElementById('loading-status');
-            const totalQEl = document.getElementById('total-q-loaded');
-            if (count > 0) {
-                totalQEl.innerText = count;
-                statusEl.classList.remove('hidden');
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getPoolQuestions() {
+      if (state.selectedRanges.has("all")) {
+        return QUESTION_BANK.slice();
+      }
+      const list = [];
+      for (const q of QUESTION_BANK) {
+        for (const r of state.selectedRanges) {
+          const [a, b] = r.split("-").map(Number);
+          if (q.id >= a && q.id <= b) {
+            list.push(q);
+            break;
+          }
+        }
+      }
+      return list;
+    }
+
+    function getRangeLabel() {
+      if (state.selectedRanges.has("all")) return "全選 (1～250 題)";
+      const order = ["1-50", "51-100", "101-150", "151-200", "201-250"];
+      return order.filter((r) => state.selectedRanges.has(r)).map((r) => r.replace("-", "～") + "題").join("、");
+    }
+
+    function updateSetupSummary() {
+      const pool = getPoolQuestions();
+      const poolLen = pool.length;
+      $("poolCountBadge").textContent = `目前已選範圍：${poolLen} 題`;
+
+      let drawLen = state.selectedCount === "all" ? poolLen : Math.min(Number(state.selectedCount), poolLen);
+      $("drawCountBadge").textContent = `本次將抽出：${drawLen} 題`;
+
+      if (state.selectedCount !== "all" && Number(state.selectedCount) > poolLen) {
+        $("setupHint").textContent = `⚠️ 您選擇的題數（${state.selectedCount} 題）大於目前範圍總題數（${poolLen} 題），系統將自動抽出該範圍全部 ${poolLen} 題且不重複。`;
+      } else {
+        $("setupHint").textContent = `💡 系統將從「${getRangeLabel()}」共 ${poolLen} 題中隨機抽出 ${drawLen} 題（絕不重複），並維持原始題庫 (1)(2)(3)(4) 選項順序不更動。`;
+      }
+      $("startQuizBtn").disabled = poolLen === 0;
+    }
+
+    function shuffleCopy(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildStemHtml(q) {
+      let html = q.stem;
+      if (q.inlineImg && IMAGE_ASSETS[q.inlineImg]) {
+        const imgTag = `<span class="inline-img-wrap"><img src="${IMAGE_ASSETS[q.inlineImg]}" alt="題目符號圖" /></span>`;
+        if (html.includes("{{IMG}}")) {
+          html = html.replace("{{IMG}}", imgTag);
+        } else {
+          html = html + " " + imgTag;
+        }
+      }
+      return html;
+    }
+
+    function buildMediaHtml(q) {
+      let html = "";
+      if (q.blockImg && IMAGE_ASSETS[q.blockImg]) {
+        html += `<div class="block-img-wrap"><img src="${IMAGE_ASSETS[q.blockImg]}" alt="題目附圖" /></div>`;
+      }
+      if (q.code) {
+        const escaped = q.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        html += `<pre class="code-block">${escaped}</pre>`;
+      }
+      return html;
+    }
+
+    function buildOptionContentHtml(q, idx) {
+      if (q.optImgs && q.optImgs[idx] && IMAGE_ASSETS[q.optImgs[idx]]) {
+        return `<span class="opt-img-box"><img src="${IMAGE_ASSETS[q.optImgs[idx]]}" alt="選項 (${idx + 1}) 圖示" /></span>`;
+      }
+      return `<span>${q.options[idx]}</span>`;
+    }
+
+    function stripHtmlToText(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html.replace(/<span class="num">(.*?)<\/span><span class="den">(.*?)<\/span>/g, "($1)/($2)");
+      return (tmp.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function startTimer() {
+      clearInterval(state.timerHandle);
+      state.elapsedSeconds = 0;
+      $("timerBadge").textContent = "⏱ 00:00";
+      state.timerHandle = setInterval(() => {
+        state.elapsedSeconds += 1;
+        $("timerBadge").textContent = "⏱ " + formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+    }
+
+    function startQuiz(customQuestions) {
+      state.studentId = $("studentIdInput").value.trim() || "未填學號";
+      state.studentName = $("studentNameInput").value.trim() || "未填姓名";
+
+      try {
+        localStorage.setItem("he115_quiz_student_id", $("studentIdInput").value.trim());
+        localStorage.setItem("he115_quiz_student_name", $("studentNameInput").value.trim());
+      } catch (e) {}
+
+      if (customQuestions) {
+        state.quizQuestions = shuffleCopy(customQuestions);
+        state.rangeLabel = `錯題重練（${state.quizQuestions.length} 題）`;
+      } else {
+        const pool = getPoolQuestions();
+        if (pool.length === 0) {
+          showToast("請至少選擇一個出題範圍");
+          return;
+        }
+        const drawLen = state.selectedCount === "all" ? pool.length : Math.min(Number(state.selectedCount), pool.length);
+        state.quizQuestions = shuffleCopy(pool).slice(0, drawLen);
+        state.rangeLabel = getRangeLabel();
+      }
+
+      state.userAnswers = {};
+      state.currentIndex = 0;
+      $("homeView").classList.add("hidden");
+      $("resultView").classList.add("hidden");
+      $("quizView").classList.remove("hidden");
+      $("navPanel").classList.add("hidden");
+
+      $("quizStudentBadge").textContent = `👤 ${state.studentId} ${state.studentName}`;
+      startTimer();
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderNavGrid() {
+      const grid = $("navGrid");
+      grid.innerHTML = "";
+      state.quizQuestions.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-dot";
+        if (state.userAnswers[idx]) btn.classList.add("answered");
+        if (idx === state.currentIndex) btn.classList.add("current");
+        btn.textContent = idx + 1;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const total = state.quizQuestions.length;
+      const idx = state.currentIndex;
+      const q = state.quizQuestions[idx];
+      const answeredCount = Object.keys(state.userAnswers).length;
+
+      $("quizProgressBadge").textContent = `第 ${idx + 1} / ${total} 題`;
+      $("quizAnsweredBadge").textContent = `已作答 ${answeredCount} / ${total}`;
+      $("quizProgressBar").style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+      $("qIndexChip").textContent = `第 ${idx + 1} 題`;
+      $("qOrigIdChip").textContent = `原題庫第 ${q.id} 題`;
+
+      const picked = state.userAnswers[idx];
+      if (picked) {
+        $("qAnsweredChip").classList.remove("hidden");
+      } else {
+        $("qAnsweredChip").classList.add("hidden");
+      }
+
+      $("qStem").innerHTML = buildStemHtml(q);
+      $("qMediaArea").innerHTML = buildMediaHtml(q);
+
+      const list = $("qOptionsList");
+      list.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const optNum = i + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card" + (picked === optNum ? " selected" : "");
+        btn.innerHTML = `<span class="opt-num">${optNum}</span><div style="flex:1;">${buildOptionContentHtml(q, i)}</div>`;
+        btn.addEventListener("click", () => {
+          state.userAnswers[idx] = optNum;
+          renderCurrentQuestion();
+        });
+        list.appendChild(btn);
+      }
+
+      $("prevBtn").disabled = idx === 0;
+      $("nextBtn").disabled = idx === total - 1;
+      $("nextBtn").classList.toggle("hidden", idx === total - 1);
+
+      renderNavGrid();
+    }
+
+    function openSubmitModal() {
+      const total = state.quizQuestions.length;
+      const answered = Object.keys(state.userAnswers).length;
+      const unanswered = total - answered;
+      if (unanswered > 0) {
+        $("modalTitle").textContent = "還有題目尚未作答，確定繳交嗎？";
+        $("modalMessage").textContent = `您已完成 ${answered} / ${total} 題，尚有 ${unanswered} 題未作答。繳交後將立即計算分數並顯示全部詳解。`;
+      } else {
+        $("modalTitle").textContent = "已完成全部題目！確定繳交嗎？";
+        $("modalMessage").textContent = `您已完成全部 ${total} 題，用時 ${formatTime(state.elapsedSeconds)}。繳交後將立即生成分數與完整詳解。`;
+      }
+      $("confirmModal").classList.remove("hidden");
+    }
+
+    function submitQuiz() {
+      $("confirmModal").classList.add("hidden");
+      stopTimer();
+      const now = new Date();
+      state.submittedAt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+      state.reviewFilter = "all";
+
+      $("quizView").classList.add("hidden");
+      $("resultView").classList.remove("hidden");
+      renderResults();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getGradingStats() {
+      const total = state.quizQuestions.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+      state.quizQuestions.forEach((q, idx) => {
+        const picked = state.userAnswers[idx];
+        if (!picked) {
+          unanswered++;
+        } else if (picked === q.ans) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+      const score = total > 0 ? Math.round((correct / total) * 1000) / 10 : 0;
+      return { total, correct, wrong, unanswered, score };
+    }
+
+    function renderResults() {
+      const stats = getGradingStats();
+      $("scoreBig").textContent = `${stats.score} 分`;
+      $("scoreSubText").textContent = `答對 ${stats.correct} 題 ／ 答錯 ${stats.wrong} 題 ／ 未作答 ${stats.unanswered} 題（共 ${stats.total} 題）`;
+
+      $("scoreMetaChips").innerHTML = `
+        <span class="chip chip-sky">🎓 學號：${escapeHtml(state.studentId)}</span>
+        <span class="chip chip-lavender">👤 姓名：${escapeHtml(state.studentName)}</span>
+        <span class="chip chip-mint">📚 範圍：${escapeHtml(state.rangeLabel)}</span>
+        <span class="chip chip-peach">⏱ 用時：${formatTime(state.elapsedSeconds)}</span>
+        <span class="chip chip-butter">🕒 交卷：${state.submittedAt}</span>
+      `;
+
+      // Update filter button counts
+      const tabs = $("reviewFilterTabs").querySelectorAll("button");
+      tabs.forEach((btn) => {
+        const f = btn.dataset.filter;
+        btn.classList.toggle("active", f === state.reviewFilter);
+        if (f === "all") btn.textContent = `全部題目 (${stats.total})`;
+        if (f === "wrong") btn.textContent = `錯題 (${stats.wrong + stats.unanswered})`;
+        if (f === "correct") btn.textContent = `答對 (${stats.correct})`;
+        if (f === "unanswered") btn.textContent = `未作答 (${stats.unanswered})`;
+      });
+
+      $("retryWrongBtn").classList.toggle("hidden", stats.wrong + stats.unanswered === 0);
+
+      const container = $("reviewList");
+      container.innerHTML = "";
+
+      let shown = 0;
+      state.quizQuestions.forEach((q, idx) => {
+        const picked = state.userAnswers[idx] || null;
+        const isCorrect = picked === q.ans;
+        const isUnanswered = picked === null;
+
+        if (state.reviewFilter === "wrong" && isCorrect) return;
+        if (state.reviewFilter === "correct" && !isCorrect) return;
+        if (state.reviewFilter === "unanswered" && !isUnanswered) return;
+        shown++;
+
+        const card = document.createElement("div");
+        card.className = "review-card " + (isCorrect ? "is-correct" : "is-wrong");
+
+        const statusChip = isCorrect
+          ? `<span class="chip chip-mint">✅ 答對</span>`
+          : isUnanswered
+          ? `<span class="chip chip-butter">⚪ 未作答（正解：(${q.ans})）</span>`
+          : `<span class="chip chip-peach">❌ 答錯（你的答案：(${picked}) ／ 正解：(${q.ans})）</span>`;
+
+        let optsHtml = '<div class="options-list" style="gap:10px;">';
+        for (let i = 0; i < 4; i++) {
+          const optNum = i + 1;
+          let cls = "review-opt";
+          let suffix = "";
+          if (optNum === q.ans) {
+            cls += " opt-correct";
+            suffix = `<span style="margin-left:auto;font-size:0.98rem;">✔ 正確答案</span>`;
+          } else if (optNum === picked && picked !== q.ans) {
+            cls += " opt-wrong-pick";
+            suffix = `<span style="margin-left:auto;font-size:0.98rem;">✘ 你的選擇</span>`;
+          }
+          optsHtml += `
+            <div class="${cls}">
+              <span class="opt-num" style="width:36px;height:36px;font-size:1.05rem;">${optNum}</span>
+              <div style="flex:1;">${buildOptionContentHtml(q, i)}</div>
+              ${suffix}
+            </div>
+          `;
+        }
+        optsHtml += "</div>";
+
+        card.innerHTML = `
+          <div class="q-header" style="margin-bottom:14px;padding-bottom:10px;">
+            <div class="meta-chips">
+              <span class="chip chip-lavender">第 ${idx + 1} 題</span>
+              <span class="chip chip-sky">原題庫第 ${q.id} 題</span>
+            </div>
+            ${statusChip}
+          </div>
+          <div class="q-stem" style="margin-bottom:14px;">${buildStemHtml(q)}</div>
+          ${buildMediaHtml(q)}
+          ${optsHtml}
+          <div class="exp-box">
+            <strong>💡 詳解：</strong>${escapeHtml(q.exp)}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (shown === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:var(--ink-soft);font-weight:700;">此篩選條件下沒有題目 🎉</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadCSV() {
+      const stats = getGradingStats();
+      const lines = [];
+      lines.push(["測驗名稱", "技藝競賽家政職群筆試"].map(csvCell).join(","));
+      lines.push(["學號", state.studentId, "姓名", state.studentName].map(csvCell).join(","));
+      lines.push(["出題範圍", state.rangeLabel, "測驗用時", formatTime(state.elapsedSeconds)].map(csvCell).join(","));
+      lines.push(["分數", stats.score, "答對題數", `${stats.correct}/${stats.total}`, "交卷時間", state.submittedAt].map(csvCell).join(","));
+      lines.push("");
+      lines.push(["測驗題號", "原題庫題號", "題目內容", "選項(1)", "選項(2)", "選項(3)", "選項(4)", "你的答案", "正確答案", "作答結果", "詳解"].map(csvCell).join(","));
+
+      state.quizQuestions.forEach((q, idx) => {
+        const picked = state.userAnswers[idx];
+        const stemText = stripHtmlToText(q.stem.replace("{{IMG}}", "[圖形]")) + (q.blockImg ? " [附圖]" : "") + (q.code ? " " + q.code.replace(/\n/g, " / ") : "");
+        const optTexts = [0, 1, 2, 3].map((i) => (q.optImgs || (q.options[i] && q.options[i].includes("<img")) ? `[選項(${i + 1})圖形]` : stripHtmlToText(q.options[i])));
+        const resLabel = !picked ? "未作答" : picked === q.ans ? "答對" : "答錯";
+        lines.push([
+          idx + 1,
+          q.id,
+          stemText,
+          optTexts[0],
+          optTexts[1],
+          optTexts[2],
+          optTexts[3],
+          picked ? `(${picked})` : "未作答",
+          `(${q.ans})`,
+          resLabel,
+          q.exp
+        ].map(csvCell).join(","));
+      });
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeId = (state.studentId || "未填學號").replace(/[\\/:*?"<>|]/g, "_");
+      const safeName = (state.studentName || "未填姓名").replace(/[\\/:*?"<>|]/g, "_");
+      a.download = `${safeId}_${safeName}_技藝競賽家政職群筆試.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("✅ 已下載 CSV 成績與詳解檔");
+    }
+
+    async function downloadPDF() {
+      // Ensure we export ALL questions regardless of active filter
+      const prevFilter = state.reviewFilter;
+      if (prevFilter !== "all") {
+        state.reviewFilter = "all";
+        renderResults();
+      }
+
+      const safeId = (state.studentId || "未填學號").replace(/[\\/:*?"<>|]/g, "_");
+      const safeName = (state.studentName || "未填姓名").replace(/[\\/:*?"<>|]/g, "_");
+      const filename = `${safeId}_${safeName}_技藝競賽家政職群筆試.pdf`;
+
+      if (typeof window.html2pdf === "function") {
+        showToast("⏳ 正在產生 PDF 檔，請稍候...");
+        const btn = $("downloadPdfBtn");
+        btn.disabled = true;
+        const hideEls = document.querySelectorAll("#pdfExportRoot .no-print");
+        hideEls.forEach((el) => el.classList.add("hidden"));
+        try {
+          await window.html2pdf()
+            .set({
+              margin: [10, 10, 10, 10],
+              filename: filename,
+              image: { type: "jpeg", quality: 0.95 },
+              html2canvas: { scale: 1.8, useCORS: true, logging: false },
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+              pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+            })
+            .from($("pdfExportRoot"))
+            .save();
+          showToast("✅ 已下載 PDF 成績與詳解檔");
+        } catch (err) {
+          showToast("⚠️ 改以瀏覽器列印視窗另存 PDF");
+          window.print();
+        } finally {
+          hideEls.forEach((el) => el.classList.remove("hidden"));
+          btn.disabled = false;
+          if (prevFilter !== "all") {
+            state.reviewFilter = prevFilter;
+            renderResults();
+          }
+        }
+      } else {
+        showToast("📄 正在開啟列印視窗，請選擇「另存為 PDF」");
+        window.print();
+        if (prevFilter !== "all") {
+          state.reviewFilter = prevFilter;
+          renderResults();
+        }
+      }
+    }
+
+    // Bind events
+    function init() {
+      // Restore saved student info if available
+      try {
+        const sid = localStorage.getItem("he115_quiz_student_id");
+        const sname = localStorage.getItem("he115_quiz_student_name");
+        if (sid) $("studentIdInput").value = sid;
+        if (sname) $("studentNameInput").value = sname;
+      } catch (e) {}
+
+      // Font size toggle
+      $("fontToggleBtn").addEventListener("click", () => {
+        state.fontXL = !state.fontXL;
+        document.body.classList.toggle("font-xl", state.fontXL);
+        $("fontToggleBtn").textContent = state.fontXL ? "🔤 恢復標準大字" : "🔤 切換特大字體";
+      });
+
+      // Range buttons
+      const rangeBtns = $("rangeButtons").querySelectorAll("button");
+      rangeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.range;
+          if (val === "all") {
+            state.selectedRanges = new Set(["all"]);
+          } else {
+            state.selectedRanges.delete("all");
+            if (state.selectedRanges.has(val)) {
+              state.selectedRanges.delete(val);
             } else {
-                statusEl.innerText = "題目載入失敗，請檢查資料格式。";
-                statusEl.classList.remove('text-green-600', 'hidden');
-                statusEl.classList.add('text-red-600');
+              state.selectedRanges.add(val);
             }
-        }
-
-        function setupEventListeners() {
-            // Question count buttons
-            document.querySelectorAll('.q-count-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    // Reset styling
-                    document.querySelectorAll('.q-count-btn').forEach(b => {
-                        b.classList.remove('bg-macaron-green', 'text-white', 'shadow-md');
-                        b.classList.add('text-gray-600');
-                    });
-                    // Apply to clicked
-                    e.target.classList.add('bg-macaron-green', 'text-white', 'shadow-md');
-                    e.target.classList.remove('text-gray-600');
-                    quizSettings.count = parseInt(e.target.dataset.count);
-                });
-            });
-
-            // Select All Range
-            document.getElementById('select-all-btn').addEventListener('click', () => {
-                document.getElementById('start-range').value = 1;
-                document.getElementById('end-range').value = allQuestions.length;
-            });
-
-            // Start Quiz
-            document.getElementById('setup-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                startQuiz();
-            });
-
-            // Navigation
-            document.getElementById('prev-btn').addEventListener('click', () => navigate(-1));
-            document.getElementById('next-btn').addEventListener('click', () => navigate(1));
-            document.getElementById('submit-btn').addEventListener('click', finishQuiz);
-        }
-
-        function startQuiz() {
-            // Validate inputs
-            const sId = document.getElementById('student-id').value.trim();
-            const sName = document.getElementById('student-name').value.trim();
-            const startR = parseInt(document.getElementById('start-range').value);
-            const endR = parseInt(document.getElementById('end-range').value);
-
-            if (!sId || !sName) {
-                alert('請輸入學號和姓名');
-                return;
+            if (state.selectedRanges.size === 0 || state.selectedRanges.size === 5) {
+              state.selectedRanges = new Set(["all"]);
             }
-            if (startR < 1 || endR > allQuestions.length || startR > endR) {
-                alert(`請輸入有效的題號範圍 (1-${allQuestions.length})`);
-                return;
-            }
+          }
+          rangeBtns.forEach((b) => {
+            b.classList.toggle("active", state.selectedRanges.has(b.dataset.range));
+          });
+          updateSetupSummary();
+        });
+      });
 
-            userInfo = { id: sId, name: sName };
-            quizSettings.start = startR;
-            quizSettings.end = endR;
+      // Count buttons
+      const countBtns = $("countButtons").querySelectorAll("button");
+      countBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCount = btn.dataset.count === "all" ? "all" : Number(btn.dataset.count);
+          countBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          updateSetupSummary();
+        });
+      });
 
-            // Filter and Randomize
-            const pool = allQuestions.filter(q => q.id >= startR && q.id <= endR);
-            if (pool.length === 0) {
-                alert('此範圍內無題目');
-                return;
-            }
-            
-            // Shuffle pool
-            pool.sort(() => Math.random() - 0.5);
-            
-            // Select N questions
-            selectedQuestions = pool.slice(0, Math.min(quizSettings.count, pool.length));
-            
-            // Reset state
-            currentQuestionIndex = 0;
-            userAnswers = {};
-            elapsedSeconds = 0;
-            
-            // UI Switch
-            screens.home.classList.add('hidden');
-            screens.quiz.classList.remove('hidden');
-            screens.quiz.classList.add('flex');
-            timerDisplay.classList.remove('hidden');
-            
-            // Start Timer
-            startTimer();
-            
-            // Render first question
-            renderQuestion();
+      $("startQuizBtn").addEventListener("click", () => startQuiz(null));
+
+      $("prevBtn").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
+      });
 
-        function startTimer() {
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                elapsedSeconds++;
-                const mins = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
-                const secs = (elapsedSeconds % 60).toString().padStart(2, '0');
-                timeValue.innerText = `${mins}:${secs}`;
-            }, 1000);
+      $("nextBtn").addEventListener("click", () => {
+        if (state.currentIndex < state.quizQuestions.length - 1) {
+          state.currentIndex += 1;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
+      });
 
-        function renderQuestion() {
-            const q = selectedQuestions[currentQuestionIndex];
-            
-            // Update Header
-            document.getElementById('q-current-num').innerText = currentQuestionIndex + 1;
-            document.getElementById('q-total-num').innerText = selectedQuestions.length;
-            document.getElementById('real-q-id').innerText = q.id;
-            
-            // Progress Bar
-            const progress = ((currentQuestionIndex + 1) / selectedQuestions.length) * 100;
-            document.getElementById('progress-bar').style.width = `${progress}%`;
+      $("submitBtn").addEventListener("click", openSubmitModal);
+      $("modalCancelBtn").addEventListener("click", () => $("confirmModal").classList.add("hidden"));
+      $("modalConfirmBtn").addEventListener("click", submitQuiz);
 
-            // Content
-            document.getElementById('question-text').innerText = q.question;
-            const optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = '';
+      $("toggleNavBtn").addEventListener("click", () => $("navPanel").classList.toggle("hidden"));
+      $("closeNavBtn").addEventListener("click", () => $("navPanel").classList.add("hidden"));
 
-            q.options.forEach((optText, idx) => {
-                const optIdx = idx + 1;
-                const btn = document.createElement('div');
-                btn.className = `option-card w-full p-4 rounded-xl border-2 flex items-center space-x-3 bg-gray-50 hover:bg-macaron-blue hover:border-macaron-blue transition-colors text-lg`;
-                
-                // Check if previously selected
-                if (userAnswers[q.id] === optIdx) {
-                    btn.classList.add('selected');
-                }
+      // Review filters
+      $("reviewFilterTabs").querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.reviewFilter = btn.dataset.filter;
+          renderResults();
+        });
+      });
 
-                btn.innerHTML = `
-                    <div class="w-8 h-8 flex-shrink-0 rounded-full border-2 border-gray-400 flex items-center justify-center font-bold text-gray-500 bg-white option-circle">
-                        ${optIdx}
-                    </div>
-                    <span class="text-left">${optText}</span>
-                `;
-                
-                btn.addEventListener('click', () => selectOption(q.id, optIdx));
-                optionsContainer.appendChild(btn);
-            });
+      $("downloadCsvBtn").addEventListener("click", downloadCSV);
+      $("downloadPdfBtn").addEventListener("click", downloadPDF);
+      $("printPdfBtn").addEventListener("click", () => window.print());
 
-            // Button Logic
-            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
-            
-            const isLast = currentQuestionIndex === selectedQuestions.length - 1;
-            const nextBtn = document.getElementById('next-btn');
-            const submitBtn = document.getElementById('submit-btn');
-            
-            if (isLast) {
-                nextBtn.classList.add('hidden');
-                submitBtn.classList.remove('hidden');
-            } else {
-                nextBtn.classList.remove('hidden');
-                submitBtn.classList.add('hidden');
-            }
+      $("retryWrongBtn").addEventListener("click", () => {
+        const wrongQs = state.quizQuestions.filter((q, idx) => state.userAnswers[idx] !== q.ans);
+        if (wrongQs.length > 0) startQuiz(wrongQs);
+      });
+
+      $("backHomeBtn").addEventListener("click", () => {
+        stopTimer();
+        $("resultView").classList.add("hidden");
+        $("quizView").classList.add("hidden");
+        $("homeView").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Keyboard navigation during quiz
+      document.addEventListener("keydown", (e) => {
+        if ($("quizView").classList.contains("hidden") || !$("confirmModal").classList.contains("hidden")) return;
+        if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          renderCurrentQuestion();
+        } else if (e.key === "ArrowRight" && state.currentIndex < state.quizQuestions.length - 1) {
+          state.currentIndex += 1;
+          renderCurrentQuestion();
+        } else if (["1", "2", "3", "4"].includes(e.key)) {
+          state.userAnswers[state.currentIndex] = Number(e.key);
+          renderCurrentQuestion();
         }
+      });
 
-        function selectOption(qId, optIdx) {
-            userAnswers[qId] = optIdx;
-            // Re-render to show selection
-            const cards = document.querySelectorAll('.option-card');
-            cards.forEach((card, idx) => {
-                if (idx + 1 === optIdx) {
-                    card.classList.add('selected');
-                    card.querySelector('.option-circle').classList.add('bg-macaron-blue', 'text-white', 'border-transparent');
-                } else {
-                    card.classList.remove('selected');
-                    const circle = card.querySelector('.option-circle');
-                    circle.classList.remove('bg-macaron-blue', 'text-white', 'border-transparent');
-                }
-            });
-        }
+      updateSetupSummary();
+    }
 
-        function navigate(dir) {
-            currentQuestionIndex += dir;
-            renderQuestion();
-        }
-
-        function finishQuiz() {
-            clearInterval(timerInterval);
-            
-            // Calculate Score
-            let correctCount = 0;
-            selectedQuestions.forEach(q => {
-                if (userAnswers[q.id] === q.answer) {
-                    correctCount++;
-                }
-            });
-            const score = Math.round((correctCount / selectedQuestions.length) * 100);
-
-            // Render Results
-            screens.quiz.classList.add('hidden');
-            screens.quiz.classList.remove('flex');
-            screens.result.classList.remove('hidden');
-            timerDisplay.classList.add('hidden');
-
-            document.getElementById('res-student-id').innerText = userInfo.id;
-            document.getElementById('res-student-name').innerText = userInfo.name;
-            document.getElementById('res-score').innerText = score;
-            document.getElementById('res-time').innerText = timeValue.innerText;
-
-            // Generate Detailed Review
-            const reviewContainer = document.getElementById('review-container');
-            reviewContainer.innerHTML = '';
-
-            selectedQuestions.forEach((q, idx) => {
-                const userAns = userAnswers[q.id];
-                const isCorrect = userAns === q.answer;
-                const statusColor = isCorrect ? 'text-green-600' : 'text-red-500';
-                const statusIcon = isCorrect ? 'fa-check' : 'fa-times';
-                
-                const item = document.createElement('div');
-                item.className = 'border-b border-gray-200 pb-4 no-break';
-                
-                let optionsHtml = '';
-                q.options.forEach((opt, oIdx) => {
-                    const oNum = oIdx + 1;
-                    let colorClass = 'text-gray-600';
-                    let icon = '';
-                    
-                    if (oNum === q.answer) {
-                        colorClass = 'text-green-600 font-bold'; // Correct answer
-                        icon = '<i class="fas fa-check ml-2"></i>';
-                    }
-                    if (oNum === userAns && !isCorrect) {
-                        colorClass = 'text-red-500 line-through'; // Wrong user answer
-                    }
-                    if (oNum === userAns && isCorrect) {
-                        colorClass = 'text-green-600 font-bold bg-green-50 rounded px-2';
-                    }
-
-                    optionsHtml += `<div class="${colorClass} ml-4 p-1">(${oNum}) ${opt} ${icon}</div>`;
-                });
-
-                item.innerHTML = `
-                    <div class="flex gap-2 mb-2">
-                        <span class="font-bold text-gray-400 w-8">${idx + 1}.</span>
-                        <div class="flex-1">
-                            <p class="font-bold text-lg mb-2 text-gray-800">
-                                ${q.question} 
-                                <span class="${statusColor} ml-2 text-sm"><i class="fas ${statusIcon}"></i></span>
-                            </p>
-                            <div class="space-y-1">
-                                ${optionsHtml}
-                            </div>
-                            <div class="mt-2 text-sm text-gray-500">
-                                您的答案: <span class="${isCorrect ? 'text-green-600' : 'text-red-500'} font-bold">${userAns || '未作答'}</span> | 
-                                正確答案: <span class="text-green-600 font-bold">${q.answer}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                reviewContainer.appendChild(item);
-            });
-        }
-
-        // --- Export Functions ---
-
-        function downloadResultsPDF() {
-            // Trigger browser print dialog which has "Save as PDF"
-            window.print();
-        }
-
-        function downloadCSV() {
-            const bom = "\uFEFF"; // Byte Order Mark for UTF-8 in Excel
-            let csvContent = `data:text/csv;charset=utf-8,${bom}`;
-            
-            // Header
-            csvContent += `學號,${userInfo.id}\n`;
-            csvContent += `姓名,${userInfo.name}\n`;
-            csvContent += `測驗日期,${new Date().toLocaleString()}\n`;
-            csvContent += `得分,${document.getElementById('res-score').innerText}\n`;
-            csvContent += `耗時,${document.getElementById('res-time').innerText}\n\n`;
-            
-            // Details
-            csvContent += `題號,題目,選項1,選項2,選項3,選項4,正確答案,您的答案,結果\n`;
-            
-            selectedQuestions.forEach(q => {
-                const userAns = userAnswers[q.id] || 0;
-                const isCorrect = userAns === q.answer ? '正確' : '錯誤';
-                
-                // Escape commas in text
-                const safeText = (txt) => `"${txt.replace(/"/g, '""')}"`;
-                
-                const row = [
-                    q.id,
-                    safeText(q.question),
-                    safeText(q.options[0]),
-                    safeText(q.options[1]),
-                    safeText(q.options[2]),
-                    safeText(q.options[3]),
-                    q.answer,
-                    userAns,
-                    isCorrect
-                ];
-                csvContent += row.join(",") + "\n";
-            });
-
-            const encodedUri = encodeURI(csvContent);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `測驗結果_${userInfo.name}_${new Date().toISOString().slice(0,10)}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-    </script>
+    init();
+  </script>
 </body>
 </html>
